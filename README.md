@@ -110,6 +110,12 @@ React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Capacitor
 
 Typography uses open-source **SIL OFL 1.1** fonts: *Marcellus* (wordmark, bundled locally), *Newsreader*, *DM Sans*, *IBM Plex Mono*, *Noto Sans/Serif SC*, *Noto Sans JP*, and *Shippori Mincho*.
 
+## Disclaimer
+
+Your actions in real life should be guided by good character and conscience, not by tarot cards or anything similar. Please do not draw repeatedly or let readings dictate decisions in a way that disrupts your everyday life.
+
+Citrinitas is a reference and reflection tool based on historical decks and primary texts. It does not provide medical, legal, financial, or psychological advice, and you remain responsible for your own choices and actions.
+
 ## License & Trademark
 
 - **Source code**: Released under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE). If you modify and deploy or distribute this software (including as a hosted web service), your changes must also be made available under AGPL-3.0.

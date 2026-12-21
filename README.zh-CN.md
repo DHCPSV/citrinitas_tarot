@@ -109,6 +109,12 @@ React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Capacitor
 
 字体均采用可免费商用的 **SIL OFL 1.1** 开源字体：*Marcellus*（商标字标，已内置离线打包）、*Newsreader*、*DM Sans*、*IBM Plex Mono*、*Noto Sans/Serif SC*、*Noto Sans JP*、*Shippori Mincho*。
 
+## 免责声明
+
+你在现实生活中的行为应该由良好的品德和良知所驱动，而非依赖于牌面或类似的事物。请勿沉迷于反复抽牌，也不要让占卜结果干扰你的正常生活与判断。
+
+Citrinitas 是一个基于历史牌面与原典文献的查阅与反思工具，不构成任何医疗、法律、财务或心理建议。请为你自己的选择与行动负责。
+
 ## 许可协议与商标说明
 
 - **源代码协议**：本项目源代码以 [GNU Affero General Public License v3.0（AGPL-3.0）](LICENSE) 发布。若你修改本项目并分发或部署为在线服务，修改后的完整源码也必须以 AGPL-3.0 开源。
