@@ -1,0 +1,887 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Arcana — Master Editorial × Tactile Instrument Design System
+   - Stepped surface luminance hierarchy (light catches higher physical planes)
+   - Quiet neutral parchment hairlines; luminous champagne-brass reserved for focus
+   - Open-source fine-press typography: Newsreader, DM Sans, IBM Plex Mono,
+     Noto Serif SC / Noto Sans SC, Shippori Mincho / Noto Sans JP (SIL OFL)
+   ========================================================================== */
+
+:root,
+[data-skin="baize"] {
+  /* Stepped Library Baize Elevation: Deep Shell -> Table Felt -> Raised Instrument -> Popover */
+  --bg: #0c1713;
+  --table-ground: #12251e;
+  --surface: #172d25;
+  --surface-elevated: #203930;
+  --surface-recessed: #0b1612;
+  --chrome-bg: #101e19;
+
+  /* Warm Chalk Ink & Balanced Contrast (Zero OLED Halation) */
+  --ink: #f3eee5;
+  --ink-secondary: #c9d2cb;
+  --muted: #8ea196;
+
+  /* Quiet Neutral Hairlines (Zero AI Gold-Border Spray!) */
+  --line: rgba(242, 236, 224, 0.1);
+  --line-strong: rgba(242, 236, 224, 0.2);
+  --top-light: rgba(255, 250, 238, 0.08);
+
+  /* Luminous Pale Antique Brass — Reserved Strictly For Focus & Active State */
+  --accent: #e0c288;
+  --accent-soft: rgba(224, 194, 136, 0.13);
+  --accent-line: rgba(224, 194, 136, 0.44);
+
+  /* Sculpted Letterpress Ivory Primary Key */
+  --btn-hi: #f5efe3;
+  --btn-lo: #e2d7c2;
+  --btn-ink: #111f19;
+  --btn-bevel-top: rgba(255, 255, 255, 0.78);
+  --btn-bevel-bot: rgba(44, 34, 18, 0.3);
+  --btn-shadow: 0 4px 12px rgba(2, 10, 7, 0.44), 0 1px 1px rgba(2, 10, 7, 0.5);
+
+  /* Machined Felt-Slate Secondary Key */
+  --sec-hi: #213a30;
+  --sec-lo: #172b23;
+  --sec-bevel-top: rgba(255, 250, 238, 0.11);
+  --sec-bevel-bot: rgba(0, 0, 0, 0.36);
+  --sec-shadow: 0 2px 6px rgba(2, 9, 6, 0.36);
+
+  /* Realistic Two-Tier Cardstock Shadow */
+  --card-shadow: 0 14px 28px rgba(2, 9, 6, 0.54), 0 3px 6px rgba(2, 9, 6, 0.42);
+  --card-shadow-lift: 0 26px 50px rgba(2, 9, 6, 0.66), 0 8px 16px rgba(2, 9, 6, 0.48);
+  --card-edge: rgba(240, 228, 204, 0.24);
+  --focus-ring: #e0c288;
+  --danger: #e48c76;
+  --danger-line: rgba(228, 140, 118, 0.52);
+
+  --cloth-lamp: radial-gradient(ellipse 70% 62% at 50% 42%, rgba(232, 214, 174, 0.095) 0%, rgba(18, 37, 30, 0) 68%);
+  --cloth-vignette: radial-gradient(ellipse 88% 88% at 50% 50%, transparent 46%, rgba(4, 12, 9, 0.52) 100%);
+  --cloth-weave-color: rgba(240, 232, 214, 0.028);
+  --mat-inlay: rgba(224, 194, 136, 0.22);
+  --mat-inlay-inner: rgba(224, 194, 136, 0.08);
+  --board-bezel: inset 0 0 0 1px rgba(224, 194, 136, 0.12), inset 0 5px 22px rgba(0, 0, 0, 0.48), inset 0 -3px 16px rgba(0, 0, 0, 0.32);
+  --board-rim-color: #191410;
+
+  /* Safari-15-Safe Pre-blended Veils & Translucent Surfaces */
+  --veil-94: rgba(18, 37, 30, 0.93);
+  --veil-84: rgba(18, 37, 30, 0.84);
+  --veil-76: rgba(18, 37, 30, 0.76);
+  --veil-56: rgba(18, 37, 30, 0.56);
+  --veil-32: rgba(18, 37, 30, 0.34);
+  --pill-bg: rgba(16, 30, 25, 0.88);
+  --desk-glass-bg: rgba(23, 45, 37, 0.92);
+
+  --font-serif: "Newsreader", "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "DM Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --r-card: 4px;
+  --r-control: 4px;
+  --r-panel: 8px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-scale: 1;
+}
+
+@media (max-width: 767px) {
+  html[data-ui-scale="compact"] {
+    font-size: 13.5px;
+    --ui-scale: 0.88;
+  }
+  html[data-ui-scale="standard"],
+  html:not([data-ui-scale]) {
+    font-size: 14.5px;
+    --ui-scale: 0.94;
+  }
+  html[data-ui-scale="large"] {
+    font-size: 16.5px;
+    --ui-scale: 1.06;
+  }
+}
+
+@media (min-width: 768px) {
+  html[data-ui-scale="compact"] {
+    font-size: 14.5px;
+    --ui-scale: 0.92;
+  }
+  html[data-ui-scale="standard"],
+  html:not([data-ui-scale]) {
+    font-size: 16px;
+    --ui-scale: 1;
+  }
+  html[data-ui-scale="large"] {
+    font-size: 17.5px;
+    --ui-scale: 1.08;
+  }
+}
+
+:lang(ja) {
+  --font-serif: "Newsreader", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-sans: "DM Sans", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+}
+
+[data-skin="inkstone"] {
+  --bg: #111110;
+  --table-ground: #171615;
+  --surface: #1f1e1c;
+  --surface-elevated: #292724;
+  --surface-recessed: #0e0d0c;
+  --chrome-bg: #141312;
+  --ink: #f1ece3;
+  --ink-secondary: #c5bdb2;
+  --muted: #8f877b;
+  --line: rgba(244, 239, 230, 0.095);
+  --line-strong: rgba(244, 239, 230, 0.19);
+  --top-light: rgba(255, 250, 242, 0.075);
+  --accent: #dfc18a;
+  --accent-soft: rgba(223, 193, 138, 0.12);
+  --accent-line: rgba(223, 193, 138, 0.42);
+
+  --btn-hi: #f4eee4;
+  --btn-lo: #e1d7c6;
+  --btn-ink: #151412;
+  --btn-bevel-top: rgba(255, 255, 255, 0.72);
+  --btn-bevel-bot: rgba(30, 24, 16, 0.3);
+  --btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.46), 0 1px 1px rgba(0, 0, 0, 0.5);
+
+  --sec-hi: #292724;
+  --sec-lo: #1f1d1b;
+  --sec-bevel-top: rgba(255, 250, 242, 0.09);
+  --sec-bevel-bot: rgba(0, 0, 0, 0.36);
+  --sec-shadow: 0 2px 5px rgba(0, 0, 0, 0.34);
+
+  --card-shadow: 0 14px 28px rgba(0, 0, 0, 0.54), 0 3px 6px rgba(0, 0, 0, 0.42);
+  --card-shadow-lift: 0 26px 50px rgba(0, 0, 0, 0.66), 0 8px 16px rgba(0, 0, 0, 0.48);
+  --card-edge: rgba(240, 232, 218, 0.18);
+  --focus-ring: #dfc18a;
+  --danger: #e48c76;
+  --danger-line: rgba(228, 140, 118, 0.52);
+
+  --cloth-lamp: radial-gradient(ellipse 68% 60% at 50% 42%, rgba(235, 222, 196, 0.075) 0%, rgba(23, 22, 21, 0) 68%);
+  --cloth-vignette: radial-gradient(ellipse 88% 88% at 50% 50%, transparent 46%, rgba(0, 0, 0, 0.5) 100%);
+  --cloth-weave-color: rgba(244, 238, 226, 0.022);
+  --mat-inlay: rgba(223, 193, 138, 0.18);
+  --mat-inlay-inner: rgba(223, 193, 138, 0.07);
+  --board-bezel: inset 0 0 0 1px rgba(244, 239, 230, 0.08), inset 0 5px 24px rgba(0, 0, 0, 0.54), inset 0 -3px 14px rgba(0, 0, 0, 0.36);
+  --board-rim-color: #100f0e;
+
+  --veil-94: rgba(23, 22, 21, 0.93);
+  --veil-84: rgba(23, 22, 21, 0.84);
+  --veil-76: rgba(23, 22, 21, 0.76);
+  --veil-56: rgba(23, 22, 21, 0.56);
+  --veil-32: rgba(23, 22, 21, 0.34);
+  --pill-bg: rgba(20, 19, 18, 0.88);
+  --desk-glass-bg: rgba(31, 30, 28, 0.92);
+}
+
+[data-skin="rag-paper"] {
+  --bg: #f3eee4;
+  --table-ground: #ede6d8;
+  --surface: #faf7f0;
+  --surface-elevated: #ffffff;
+  --surface-recessed: #e4dccd;
+  --chrome-bg: #f4efe6;
+  --ink: #1b1814;
+  --ink-secondary: #4c443a;
+  --muted: #73685a;
+  --line: rgba(27, 24, 20, 0.11);
+  --line-strong: rgba(27, 24, 20, 0.22);
+  --top-light: rgba(255, 255, 255, 0.72);
+  --accent: #8a5a26;
+  --accent-soft: rgba(138, 90, 38, 0.1);
+  --accent-line: rgba(138, 90, 38, 0.42);
+
+  --btn-hi: #2a251f;
+  --btn-lo: #1a1613;
+  --btn-ink: #f7f3eb;
+  --btn-bevel-top: rgba(255, 250, 240, 0.16);
+  --btn-bevel-bot: rgba(0, 0, 0, 0.4);
+  --btn-shadow: 0 3px 8px rgba(34, 26, 16, 0.22), 0 1px 1px rgba(34, 26, 16, 0.24);
+
+  --sec-hi: #fcfaf5;
+  --sec-lo: #efe8db;
+  --sec-bevel-top: rgba(255, 255, 255, 0.85);
+  --sec-bevel-bot: rgba(66, 52, 34, 0.12);
+  --sec-shadow: 0 1px 3px rgba(34, 26, 16, 0.09);
+
+  --card-shadow: 0 12px 26px rgba(36, 28, 16, 0.16), 0 2px 6px rgba(36, 28, 16, 0.1);
+  --card-shadow-lift: 0 22px 42px rgba(36, 28, 16, 0.22), 0 6px 14px rgba(36, 28, 16, 0.14);
+  --card-edge: rgba(46, 36, 24, 0.18);
+  --focus-ring: #8a5a26;
+  --danger: #a63a26;
+  --danger-line: rgba(166, 58, 38, 0.45);
+
+  --cloth-lamp: radial-gradient(ellipse 70% 62% at 50% 42%, rgba(255, 253, 248, 0.62) 0%, rgba(237, 230, 216, 0) 70%);
+  --cloth-vignette: radial-gradient(ellipse 88% 88% at 50% 50%, transparent 54%, rgba(102, 86, 62, 0.12) 100%);
+  --cloth-weave-color: rgba(68, 54, 38, 0.022);
+  --mat-inlay: rgba(138, 90, 38, 0.2);
+  --mat-inlay-inner: rgba(138, 90, 38, 0.08);
+  --board-bezel: inset 0 0 0 1px rgba(138, 90, 38, 0.12), inset 0 3px 18px rgba(68, 52, 30, 0.12), inset 0 -2px 12px rgba(68, 52, 30, 0.07);
+  --board-rim-color: #d8cebd;
+
+  --veil-94: rgba(237, 230, 216, 0.95);
+  --veil-84: rgba(237, 230, 216, 0.86);
+  --veil-76: rgba(237, 230, 216, 0.76);
+  --veil-56: rgba(237, 230, 216, 0.58);
+  --veil-32: rgba(237, 230, 216, 0.32);
+  --pill-bg: rgba(244, 239, 230, 0.92);
+  --desk-glass-bg: rgba(250, 247, 240, 0.94);
+}
+
+[data-skin="porcelain"] {
+  --bg: #f7f6f3;
+  --table-ground: #f1f0ec;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-recessed: #eae9e4;
+  --chrome-bg: #f8f7f5;
+  --ink: #141413;
+  --ink-secondary: #4a4946;
+  --muted: #76746f;
+  --line: rgba(20, 20, 19, 0.09);
+  --line-strong: rgba(20, 20, 19, 0.18);
+  --top-light: transparent;
+  --accent: #141413;
+  --accent-soft: rgba(20, 20, 19, 0.055);
+  --accent-line: rgba(20, 20, 19, 0.3);
+
+  --btn-hi: #161615;
+  --btn-lo: #161615;
+  --btn-ink: #ffffff;
+  --btn-bevel-top: transparent;
+  --btn-bevel-bot: transparent;
+  --btn-shadow: none;
+
+  --sec-hi: #ffffff;
+  --sec-lo: #ffffff;
+  --sec-bevel-top: transparent;
+  --sec-bevel-bot: transparent;
+  --sec-shadow: none;
+
+  --card-shadow: 0 5px 16px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --card-shadow-lift: 0 14px 30px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --card-edge: rgba(20, 20, 19, 0.12);
+  --focus-ring: #141413;
+  --danger: #a63a26;
+  --danger-line: rgba(166, 58, 38, 0.45);
+
+  --cloth-lamp: none;
+  --cloth-vignette: none;
+  --cloth-weave-color: transparent;
+  --mat-inlay: transparent;
+  --mat-inlay-inner: transparent;
+  --board-bezel: none;
+  --board-rim-color: transparent;
+
+  --r-card: 3px;
+  --r-control: 4px;
+  --r-panel: 6px;
+
+  --veil-94: rgba(241, 240, 236, 0.95);
+  --veil-84: rgba(241, 240, 236, 0.86);
+  --veil-76: rgba(241, 240, 236, 0.76);
+  --veil-56: rgba(241, 240, 236, 0.58);
+  --veil-32: rgba(241, 240, 236, 0.32);
+  --pill-bg: rgba(248, 247, 245, 0.94);
+  --desk-glass-bg: rgba(255, 255, 255, 0.95);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100vh;
+  height: -webkit-fill-available;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+@supports (-webkit-touch-callout: none) {
+  input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Fine-Press Editorial Typography Classes — Calibrated for Both CJK & Latin */
+.font-serif-editorial {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+  font-optical-sizing: auto;
+}
+
+.font-book-prose {
+  font-family: var(--font-serif);
+  font-variant-numeric: lining-nums;
+  font-optical-sizing: auto;
+  font-size: 16px;
+  line-height: 1.82;
+  letter-spacing: 0;
+  max-width: 60ch;
+}
+
+:lang(zh) .font-book-prose,
+:lang(ja) .font-book-prose {
+  line-break: strict;
+  font-size: 15.5px;
+  line-height: 1.88;
+}
+
+.font-engraved-label {
+  font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:lang(zh) .font-engraved-label,
+:lang(ja) .font-engraved-label {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary Trademark Wordmark — Marcellus (SIL OFL 1.1, Commercial Free) */
+.font-brand-wordmark {
+  font-family: 'Marcellus', Georgia, serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+/* Raised Physical Instrument Panel Catching Overhead Desk Light */
+.instrument-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow:
+    inset 0 1px 0 var(--top-light),
+    var(--card-shadow);
+}
+
+/* Zero-Flash Pure CSS Tactile Cloth Micro-Weave */
+.tactile-cloth-weave {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      var(--cloth-weave-color) 0px,
+      var(--cloth-weave-color) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--cloth-weave-color) 0px,
+      var(--cloth-weave-color) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+/* ==========================================================================
+   Ambient Archival Card-Wall Backdrop (GPU-Composited Marquee, 0% JS rAF)
+   ========================================================================== */
+@keyframes arcana-drift-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes arcana-drift-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ambient-drift-left {
+  animation: arcana-drift-left var(--drift-duration, 96s) linear infinite;
+  will-change: transform;
+}
+
+.ambient-drift-right {
+  animation: arcana-drift-right var(--drift-duration, 108s) linear infinite;
+  will-change: transform;
+}
+
+.ambient-paused .ambient-drift-left,
+.ambient-paused .ambient-drift-right {
+  animation-play-state: paused !important;
+}
+
+.compendium-card-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 215px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-drift-left,
+  .ambient-drift-right {
+    animation: none !important;
+  }
+}
+
+[data-reduced-motion="true"] .ambient-drift-left,
+[data-reduced-motion="true"] .ambient-drift-right {
+  animation: none !important;
+}
+
+/* ==========================================================================
+   Tactile Key & Touch Control System (42–44px ergonomics, zero web dropdowns)
+   ========================================================================== */
+@layer components {
+  .btn-primary,
+  .btn-secondary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border-radius: var(--r-control);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      transform 110ms var(--ease),
+      box-shadow 130ms var(--ease),
+      background-color 150ms var(--ease),
+      border-color 150ms var(--ease),
+      color 150ms var(--ease);
+  }
+  @media (max-width: 767px) {
+    .btn-primary,
+    .btn-secondary,
+    .btn-ghost {
+      min-height: 38px;
+      padding: 0 14px;
+      font-size: 0.875rem;
+    }
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, var(--btn-hi), var(--btn-lo));
+    color: var(--btn-ink);
+    border: 1px solid rgba(0, 0, 0, 0.16);
+    box-shadow:
+      inset 0 1px 0 var(--btn-bevel-top),
+      inset 0 -2px 0 var(--btn-bevel-bot),
+      var(--btn-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.03);
+      box-shadow:
+        inset 0 1px 0 var(--btn-bevel-top),
+        inset 0 -2px 0 var(--btn-bevel-bot),
+        0 4px 12px rgba(2, 8, 6, 0.44),
+        0 1px 2px rgba(2, 8, 6, 0.42);
+    }
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow:
+      inset 0 2px 3px rgba(0, 0, 0, 0.28),
+      0 1px 1px rgba(0, 0, 0, 0.24);
+  }
+
+  .btn-secondary {
+    background: linear-gradient(180deg, var(--sec-hi), var(--sec-lo));
+    color: var(--ink);
+    border: 1px solid var(--line-strong);
+    box-shadow:
+      inset 0 1px 0 var(--sec-bevel-top),
+      inset 0 -1.5px 0 var(--sec-bevel-bot),
+      var(--sec-shadow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--accent-line);
+      background: linear-gradient(180deg, var(--surface-elevated), var(--sec-lo));
+    }
+  }
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.26);
+  }
+
+  .btn-ghost {
+    background-color: transparent;
+    color: var(--ink-secondary);
+    border: 1px solid transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--ink);
+      background-color: var(--accent-soft);
+    }
+  }
+  .btn-ghost:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: var(--r-control);
+    background-color: transparent;
+    color: var(--ink-secondary);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      transform 110ms var(--ease),
+      background-color 150ms var(--ease),
+      color 150ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-icon:hover:not(:disabled) {
+      color: var(--ink);
+      background-color: var(--accent-soft);
+    }
+  }
+  .btn-icon:active:not(:disabled) {
+    transform: scale(0.94);
+  }
+
+  .segmented-track {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: calc(var(--r-control) + 2px);
+    background-color: var(--surface-recessed);
+    border: 1px solid var(--line);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.24);
+  }
+
+  .segmented-thumb {
+    background: linear-gradient(180deg, var(--sec-hi), var(--sec-lo));
+    border: 1px solid var(--line-strong);
+    box-shadow:
+      inset 0 1px 0 var(--sec-bevel-top),
+      0 1px 3px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Tactile Filter Chip — strictly shrink-0 so narrow widths NEVER squash or clip labels */
+  .touch-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: var(--r-control);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 140ms var(--ease),
+      border-color 140ms var(--ease),
+      color 140ms var(--ease),
+      transform 100ms var(--ease);
+  }
+  .touch-chip:active {
+    transform: scale(0.97);
+  }
+
+  /* Engraved Card Registration Slot (Replaces generic developer dashed box!) */
+  .slot-registration {
+    position: relative;
+    border-radius: var(--r-card);
+    border: 1px solid var(--line);
+    transition:
+      border-color 160ms var(--ease),
+      background-color 160ms var(--ease),
+      transform 140ms var(--ease);
+  }
+  .slot-registration::before,
+  .slot-registration::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: 9px;
+    height: 9px;
+  }
+  .slot-registration::before {
+    top: -1px;
+    left: -1px;
+    border-top: 1.5px solid var(--accent-line);
+    border-left: 1.5px solid var(--accent-line);
+  }
+  .slot-registration::after {
+    right: -1px;
+    bottom: -1px;
+    border-right: 1.5px solid var(--accent-line);
+    border-bottom: 1.5px solid var(--accent-line);
+  }
+
+  .btn-primary:disabled,
+  .btn-secondary:disabled,
+  .btn-ghost:disabled,
+  .btn-icon:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+
+  .editorial-tile {
+    transition:
+      border-color 150ms var(--ease),
+      background-color 150ms var(--ease),
+      box-shadow 150ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .editorial-tile:hover {
+      border-color: var(--accent-line);
+    }
+  }
+}
+
+/* ==========================================================================
+   Physical 350g Tarot Cardstock, 3D Pointer Tilt Sheen & Lift-Flip Choreography
+   ========================================================================== */
+.reading-board-bezel {
+  box-shadow: var(--board-bezel);
+}
+
+.rws-card-scene {
+  -webkit-perspective: 1400px;
+  perspective: 1400px;
+}
+
+.rws-card-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+  transition: transform 280ms var(--ease-enter);
+}
+
+.rws-card-scene.is-tilting .rws-card-tilt {
+  transition: transform 75ms ease-out;
+}
+
+.rws-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  -webkit-transform-style: preserve-3d;
+  transform-style: preserve-3d;
+  transition: transform 600ms var(--ease-enter);
+}
+
+.rws-card-inner.is-revealed {
+  transform: rotateY(180deg);
+}
+
+.rws-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: var(--card-shadow);
+}
+
+.rws-card-back {
+  transform: rotateY(0deg) translateZ(0.5px);
+}
+
+.rws-card-sheen {
+  background: radial-gradient(
+    circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
+    rgba(255, 248, 232, 0.22) 0%,
+    rgba(255, 248, 232, 0.06) 36%,
+    rgba(255, 248, 232, 0) 68%
+  );
+  opacity: var(--sheen-o, 0);
+  transition: opacity 220ms var(--ease);
+}
+
+@media (hover: none) {
+  .rws-card-tilt {
+    transform: none !important;
+    transition: none !important;
+  }
+  .rws-card-sheen {
+    display: none;
+  }
+}
+
+.rws-card-front {
+  transform: rotateY(180deg) translateZ(0.5px);
+  background-color: #ebe0c8;
+}
+
+.rws-card-bevel {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 250, 238, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48);
+}
+
+.deck-thickness-edge {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      #dfd4bc 0px,
+      #b5a587 1px,
+      #ece3ce 2px
+    );
+  border: 1px solid rgba(36, 28, 18, 0.56);
+  box-shadow:
+    inset -1px 0 0 rgba(255, 249, 236, 0.45),
+    inset 0 -1px 0 rgba(52, 40, 24, 0.36);
+}
+
+.deck-stack-cast-shadow {
+  background: rgba(2, 6, 4, 0.56);
+  filter: blur(14px);
+}
+
+/* Brushed Aluminum Collector Tin & Unbleached Kraft-Paper Belly Seal (Zero idle GPU cost) */
+.aluminum-tin-lid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      148deg,
+      rgba(255, 250, 240, 0.16) 0%,
+      rgba(255, 250, 240, 0) 38%,
+      rgba(0, 0, 0, 0.18) 100%
+    );
+}
+.kraft-paper-seal {
+  background-image:
+    repeating-linear-gradient(
+      -12deg,
+      rgba(92, 66, 36, 0.045) 0px,
+      rgba(92, 66, 36, 0.045) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      78deg,
+      rgba(255, 248, 234, 0.14) 0px,
+      rgba(255, 248, 234, 0.14) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+.rws-img-centennial {
+  filter: sepia(0.24) saturate(0.76) contrast(0.95) brightness(0.96);
+}
+
+.rws-img-original {
+  filter: none;
+}
+
+.rws-img-etching {
+  filter: grayscale(0.88) sepia(0.22) contrast(1.06) brightness(0.95);
+}
+
+.rws-centennial-vellum {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 249, 236, 0.07) 0%, rgba(124, 96, 56, 0.14) 100%),
+    linear-gradient(180deg, rgba(244, 232, 206, 0.14) 0%, rgba(226, 208, 174, 0.2) 100%);
+  mix-blend-mode: multiply;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
