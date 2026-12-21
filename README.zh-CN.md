@@ -16,7 +16,7 @@
 <br />
 
 <p align="center">
-  <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas 手机端界面" width="100%" />
+  <img src="docs/screenshots/mobile-showcase-zh.png" alt="Citrinitas 手机端界面" width="100%" />
 </p>
 
 > **免责声明** — 现实生活中的选择应由自身的品德与良知引导；牌面更适合当作供思考与自省的参考，而不是替代判断的依据。遇到拿不准的事不妨放松心态，尽量避免反复抽牌，让它自然地融入生活而非干扰生活。Citrinitas 是一个基于历史牌面与文献的查阅工具，不构成医疗、法律、财务或心理建议。
@@ -30,27 +30,27 @@
 ## 界面预览
 
 <p align="center">
-  <img src="docs/screenshots/desktop-home.png" alt="桌面端主页与 1909 牌堆" width="100%" />
+  <img src="docs/screenshots/desktop-home-zh.png" alt="桌面端主页与 1909 牌堆" width="100%" />
 </p>
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/screenshots/desktop-shelf.png" alt="三大塔罗体系选择界面" width="100%" />
+      <img src="docs/screenshots/desktop-shelf-zh.png" alt="三大塔罗体系选择界面" width="100%" />
       <br /><sub><strong>体系切换</strong> — 在韦特、马赛与索拉·布斯卡三大传统及各公版画风间切换。</sub>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/desktop-reading.png" alt="深绿牌桌关系六牌展开" width="100%" />
+      <img src="docs/screenshots/desktop-reading-zh.png" alt="深绿牌桌关系六牌展开" width="100%" />
       <br /><sub><strong>牌桌展开</strong> — 支持缩放平移、补牌、导出 PNG 与复制结构化文本给 AI。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/screenshots/desktop-inspector.png" alt="原典详情与对应表弹窗" width="100%" />
+      <img src="docs/screenshots/desktop-inspector-zh.png" alt="原典详情与对应表弹窗" width="100%" />
       <br /><sub><strong>牌面查阅</strong> — 收录韦特（1910）、Book T、帕普斯（1889）及索拉·布斯卡考据，支持一键切回原著语种。</sub>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/desktop-compendium.png" alt="78 张牌库检索" width="100%" />
+      <img src="docs/screenshots/desktop-compendium-zh.png" alt="78 张牌库检索" width="100%" />
       <br /><sub><strong>牌库浏览</strong> — 按体系、花色、四元素与关键词筛选全部 78 张牌面。</sub>
     </td>
   </tr>
