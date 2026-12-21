@@ -2,6 +2,7 @@ import { lazy, Suspense, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
+  Compass,
   Download,
   Edit3,
   Globe,
@@ -35,6 +36,8 @@ import type {
   TarotTraditionId,
   UiScale,
 } from '../types/tarot';
+import { isNativeApp } from '../utils/platform';
+import { ONBOARDING_COPY } from './OnboardingGuideModal';
 import { TactileSwitch } from './TactileSwitch';
 import { TarotCardView } from './TarotCardView';
 import { TarotPlateImage } from './TarotPlateImage';
@@ -56,6 +59,7 @@ interface StudioViewProps {
   onChangeTradition: (traditionId: TarotTraditionId, deckSkinId: BuiltinDeckSkinId) => Promise<void>;
   onOpenLanguageModal: () => void;
   onOpenTinCabinet?: () => void;
+  onReplayOnboarding?: () => void;
   onSaveCustomDeck: (deck: CustomDeckSkin) => Promise<void>;
   onDeleteCustomDeck: (id: string) => Promise<void>;
   onSaveCustomSpread: (spread: SpreadTemplate) => Promise<void>;
@@ -72,6 +76,7 @@ export function StudioView({
   onChangeSettings,
   onOpenLanguageModal,
   onOpenTinCabinet,
+  onReplayOnboarding,
   onSaveCustomDeck,
   onDeleteCustomDeck,
   onSaveCustomSpread,
@@ -401,7 +406,7 @@ export function StudioView({
             >
               <span className="text-[14px]">{t.studio.showNavLanguageButton}</span>
               <TactileSwitch
-                checked={!(settings.hideNavLanguageButton ?? false)}
+                checked={!(settings.hideNavLanguageButton ?? isNativeApp())}
                 onChange={(next) => update('hideNavLanguageButton', !next)}
                 ariaLabel={t.studio.showNavLanguageButton}
               />
@@ -923,6 +928,16 @@ export function StudioView({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
+              {onReplayOnboarding && (
+                <button
+                  type="button"
+                  onClick={onReplayOnboarding}
+                  className="btn-secondary text-[13px]"
+                >
+                  <Compass className="h-4 w-4" />
+                  {ONBOARDING_COPY[lang].replayButton}
+                </button>
+              )}
               <button type="button" onClick={handleExportBackup} className="btn-secondary text-[13px]">
                 <Download className="h-4 w-4" />
                 {t.studio.exportBackup}

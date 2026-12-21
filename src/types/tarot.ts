@@ -63,6 +63,8 @@ export interface SpreadTemplate {
 export interface PhysicalCardState {
   cardId: string;
   isReversed: boolean;
+  /** Position number (1..78) assigned after the most recent shuffle — pure spatial index, never bound to a fixed card */
+  deckNumber?: number;
 }
 
 export interface PlacedCard {
@@ -157,6 +159,10 @@ export interface AppSettings {
   hideHomeUtilityPills?: boolean;
   /** Allows users to hide the quick language button in the navigation bar */
   hideNavLanguageButton?: boolean;
+  /** True after the user has explicitly selected their UI language (used on first launch in native Android APK) */
+  hasChosenLanguage?: boolean;
+  /** True after the user has completed or dismissed the first-run guide */
+  hasCompletedOnboarding?: boolean;
 }
 
 export type AppView = 'table' | 'journal' | 'compendium' | 'studio';

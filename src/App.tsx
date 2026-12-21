@@ -9,6 +9,7 @@ import {
 } from './components/AtelierIcons';
 import { BottomSheet } from './components/BottomSheet';
 import { LanguagePickerModal } from './components/LanguagePickerModal';
+import { OnboardingGuideModal } from './components/OnboardingGuideModal';
 import { ReadingWorkbench } from './components/ReadingWorkbench';
 
 const CompendiumAtlas = lazy(() =>
@@ -37,6 +38,7 @@ import {
   upsertReading,
 } from './db/storage';
 import { useViewport } from './hooks/useViewport';
+import { isNativeApp } from './utils/platform';
 import {
   getAppName,
   getAppTitle,
@@ -90,6 +92,9 @@ export default function App() {
   const [customDecks, setCustomDecks] = useState<CustomDeckSkin[]>([]);
   const [editingRecord, setEditingRecord] = useState<ReadingRecord | null>(null);
   const [languageModalOpen, setLanguageModalOpen] = useState(false);
+  const [firstRunLanguageRequired, setFirstRunLanguageRequired] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const firstRunCheckedRef = useRef(false);
   const [mobileImmersiveReading, setMobileImmersiveReading] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [installGuideOpen, setInstallGuideOpen] = useState(false);
@@ -125,6 +130,16 @@ export default function App() {
     setReadings(r);
     setCustomSpreads(sp);
     setCustomDecks(dk);
+
+    if (!firstRunCheckedRef.current) {
+      firstRunCheckedRef.current = true;
+      if (isNativeApp() && !s.hasChosenLanguage) {
+        setFirstRunLanguageRequired(true);
+        setLanguageModalOpen(true);
+      } else if (!s.hasCompletedOnboarding) {
+        setOnboardingOpen(true);
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -334,8 +349,8 @@ export default function App() {
             </nav>
           </div>
 
-          {/* Right Language Switcher — Self-Explanatory Native Language Name */}
-          {!settings.hideNavLanguageButton && (
+          {/* Right Language Switcher — Always shown by default on Web; controllable in Settings */}
+          {!(settings.hideNavLanguageButton ?? false) && (
             <button
               type="button"
               onClick={() => setLanguageModalOpen(true)}
@@ -428,6 +443,10 @@ export default function App() {
                 setView('table');
                 setOpenTinSignal((n) => n + 1);
               }}
+              onReplayOnboarding={() => {
+                setView('table');
+                setOnboardingOpen(true);
+              }}
               onSaveCustomDeck={handleSaveCustomDeck}
               onDeleteCustomDeck={handleDeleteCustomDeck}
               onSaveCustomSpread={handleSaveCustomSpread}
@@ -485,7 +504,8 @@ export default function App() {
               })}
             </div>
 
-            {!settings.hideNavLanguageButton && (
+            {/* On Web browsers, keep the globe language switcher obvious in the bottom bar; on native Android APK, hide by default (still editable in Settings). */}
+            {!(settings.hideNavLanguageButton ?? isNativeApp()) && (
               <div
                 className="flex h-[50px] shrink-0 items-center pl-2 pr-2.5"
                 style={{ borderLeft: '1px solid var(--line)' }}
@@ -555,12 +575,47 @@ export default function App() {
         open={languageModalOpen}
         isMobile={isMobile}
         language={settings.language}
-        hideNavLanguageButton={settings.hideNavLanguageButton}
+        required={firstRunLanguageRequired}
+        hideNavLanguageButton={settings.hideNavLanguageButton ?? isNativeApp()}
         onHideNavLanguageButton={() =>
           handleSettingsChange({ ...settings, hideNavLanguageButton: true })
         }
-        onSelect={(nextLang) => handleSettingsChange({ ...settings, language: nextLang })}
-        onClose={() => setLanguageModalOpen(false)}
+        onSelect={async (nextLang) => {
+          const wasFirstRun = firstRunLanguageRequired;
+          const nextSettings: AppSettings = {
+            ...settings,
+            language: nextLang,
+            hasChosenLanguage: true,
+            ...(wasFirstRun && isNativeApp() && settings.hideNavLanguageButton === undefined
+              ? { hideNavLanguageButton: true }
+              : {}),
+          };
+          // Ensure native APK hides nav globe button by default after first-run language choice
+          if (wasFirstRun && isNativeApp()) {
+            nextSettings.hideNavLanguageButton = true;
+          }
+          setFirstRunLanguageRequired(false);
+          await handleSettingsChange(nextSettings);
+          if (wasFirstRun && !nextSettings.hasCompletedOnboarding) {
+            setOnboardingOpen(true);
+          }
+        }}
+        onClose={() => {
+          if (firstRunLanguageRequired) return;
+          setLanguageModalOpen(false);
+        }}
+      />
+
+      {/* First-Run Onboarding Guide (Replayable Anytime from Settings -> Rules & Data) */}
+      <OnboardingGuideModal
+        open={onboardingOpen}
+        language={settings.language}
+        onComplete={() => {
+          setOnboardingOpen(false);
+          if (!settings.hasCompletedOnboarding) {
+            handleSettingsChange({ ...settings, hasCompletedOnboarding: true });
+          }
+        }}
       />
     </div>
   );

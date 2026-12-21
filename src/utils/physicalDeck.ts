@@ -45,7 +45,7 @@ export function recordHumanInteraction(x: number, y: number, kind = 1): void {
 }
 
 export function createOrderedDeck(): PhysicalCardState[] {
-  return TAROT_DECK.map((c) => ({ cardId: c.id, isReversed: false }));
+  return TAROT_DECK.map((c, idx) => ({ cardId: c.id, isReversed: false, deckNumber: idx + 1 }));
 }
 
 /* ==========================================================================
@@ -222,14 +222,14 @@ function sampleUnbiasedDeckFromSeed(
 
   // Exact unbiased 1-bit orientation per card (3 fresh uint32 words = 96 uniform bits >= 78 bits)
   if (!allowReversals) {
-    return ids.map((cardId) => ({ cardId, isReversed: false }));
+    return ids.map((cardId, idx) => ({ cardId, isReversed: false, deckNumber: idx + 1 }));
   }
 
   const orientWords = [stream.nextUint32(), stream.nextUint32(), stream.nextUint32()];
   return ids.map((cardId, idx) => {
     const word = orientWords[idx >>> 5];
     const bit = (word >>> (idx & 31)) & 1;
-    return { cardId, isReversed: bit === 1 };
+    return { cardId, isReversed: bit === 1, deckNumber: idx + 1 };
   });
 }
 

@@ -21,6 +21,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   uiScale: 'standard',
   hideHomeUtilityPills: false,
   hideNavLanguageButton: false,
+  hasChosenLanguage: false,
+  hasCompletedOnboarding: false,
 };
 
 interface SettingEntry {

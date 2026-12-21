@@ -73,6 +73,7 @@ import {
 } from '../utils/physicalDeck';
 import { AmbientDeckBackdrop } from './AmbientDeckBackdrop';
 import { BottomSheet } from './BottomSheet';
+import { CircularCardWheel } from './CircularCardWheel';
 import { PhysicalDeckStack } from './PhysicalDeckStack';
 import { QuestionEditorModal } from './QuestionEditorModal';
 import { ReadingPrepSheet } from './ReadingPrepSheet';
@@ -279,7 +280,6 @@ export function ReadingWorkbench({
   const [ritualPhase, setRitualPhase] = useState<RitualPhase>('idle');
   const [placedCards, setPlacedCards] = useState<PlacedCard[]>([]);
   const [entropyOverlayOpen, setEntropyOverlayOpen] = useState(false);
-  const [hoveredFanIndex, setHoveredFanIndex] = useState<number | null>(null);
 
   const [desktopDrawerOpen, setDesktopDrawerOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -329,10 +329,6 @@ export function ReadingWorkbench({
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const stageCanvasRef = useRef<HTMLDivElement | null>(null);
-  const fanContainerRef = useRef<HTMLDivElement | null>(null);
-  const fanTouchActiveRef = useRef(false);
-  const fanTouchIdxRef = useRef<number | null>(null);
-  const fanTouchSuppressClickUntilRef = useRef(0);
   const inlineQuestionRef = useRef<HTMLTextAreaElement | null>(null);
   const shuffleTimerRef = useRef<number | null>(null);
   const undoTimerRef = useRef<number | null>(null);
@@ -493,7 +489,6 @@ export function ReadingWorkbench({
       setFocusIndex(0);
       setEntropyOverlayOpen(false);
       setShelfOpen(false);
-      setHoveredFanIndex(null);
       setActiveRecordId(null);
       setSavedSignature('');
       folioAutoOpenedRef.current = false;
@@ -571,22 +566,11 @@ export function ReadingWorkbench({
     return () => window.removeEventListener('keydown', onKey);
   }, [spreadPickerOrigin]);
 
-  const fanCandidates = useMemo(() => {
-    const remaining = physicalDeck.filter((c) => !usedCardIds.has(c.cardId));
-    const count = tier === 'compact-mobile' ? 13 : isMobile ? 15 : 21;
-    return remaining.slice(0, count);
-  }, [physicalDeck, usedCardIds, tier, isMobile]);
-
-  // Dynamically calculate curved fan spacing from actual viewport width so cards NEVER clip!
-  const fanMetrics = useMemo(() => {
-    const n = Math.max(fanCandidates.length, 2);
-    const availableW = (isMobile ? viewportWidth : viewportWidth - (desktopDrawerOpen ? 348 : 0)) - 96;
-    const maxSpan = Math.max(180, Math.min(availableW, 580));
-    const stepX = maxSpan / (n - 1);
-    const maxAngle = isMobile ? 16 : 18;
-    const stepAngle = (maxAngle * 2) / (n - 1);
-    return { stepX, stepAngle };
-  }, [fanCandidates.length, isMobile, viewportWidth, desktopDrawerOpen]);
+  // Show ALL remaining cards in the shuffled deck — never slice!
+  const fanCandidates = useMemo(
+    () => physicalDeck.filter((c) => !usedCardIds.has(c.cardId)),
+    [physicalDeck, usedCardIds]
+  );
 
   const handleStartShuffle = (e?: React.MouseEvent) => {
     if (ritualPhase === 'shuffling') return;
@@ -3499,7 +3483,7 @@ export function ReadingWorkbench({
           </AnimatePresence>
         </div>
 
-        {/* Dynamic Viewport-Fitted Curved Card Fan Tray with Neighbor-Parting Physics */}
+        {/* Seamless 1–78 Virtual Circular Card Wheel (Desktop Wheel Spin + Click; Mobile Edge-Spin + Swipe-Up-to-Draw) */}
         <AnimatePresence>
           {showFanTray && (
             <motion.div
@@ -3507,7 +3491,7 @@ export function ReadingWorkbench({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 36, opacity: 0 }}
               transition={{ duration: 0.24, ease: EASE_ENTER }}
-              className="relative z-20 shrink-0 px-4 pb-3 pt-2.5"
+              className="relative z-20 shrink-0 px-3 pb-2 pt-2.5 sm:px-5 sm:pb-2.5"
               style={{
                 borderTop: '1px solid var(--line)',
                 backgroundColor: 'var(--chrome-bg)',
@@ -3523,7 +3507,7 @@ export function ReadingWorkbench({
                   <button
                     type="button"
                     onClick={handleDealRemaining}
-                    className="btn-secondary min-h-[36px] px-3 text-[13px]"
+                    className="btn-secondary min-h-[34px] px-3 text-[12.5px]"
                   >
                     {currentSpread.isFreeform ? t.table.drawOne : t.table.dealRemaining}
                   </button>
@@ -3531,7 +3515,7 @@ export function ReadingWorkbench({
                     <button
                       type="button"
                       onClick={() => setRitualPhase('complete')}
-                      className="btn-ghost min-h-[36px] px-2.5 text-[13px]"
+                      className="btn-ghost min-h-[34px] px-2.5 text-[12.5px]"
                     >
                       {t.table.done}
                     </button>
@@ -3539,125 +3523,21 @@ export function ReadingWorkbench({
                 </div>
               </div>
 
-              <div
-                ref={fanContainerRef}
-                onMouseLeave={() => setHoveredFanIndex(null)}
-                onTouchStart={(e) => {
-                  if (!isMobile || e.touches.length !== 1 || !fanContainerRef.current) return;
-                  fanTouchActiveRef.current = true;
-                  const rect = fanContainerRef.current.getBoundingClientRect();
-                  const rel = (e.touches[0].clientX - rect.left) / Math.max(rect.width, 1);
-                  const idx = Math.max(
-                    0,
-                    Math.min(fanCandidates.length - 1, Math.round(rel * (fanCandidates.length - 1)))
-                  );
-                  fanTouchIdxRef.current = idx;
-                  setHoveredFanIndex(idx);
-                }}
-                onTouchMove={(e) => {
-                  if (!fanTouchActiveRef.current || e.touches.length !== 1 || !fanContainerRef.current) return;
-                  const rect = fanContainerRef.current.getBoundingClientRect();
-                  const rel = (e.touches[0].clientX - rect.left) / Math.max(rect.width, 1);
-                  const idx = Math.max(
-                    0,
-                    Math.min(fanCandidates.length - 1, Math.round(rel * (fanCandidates.length - 1)))
-                  );
-                  fanTouchIdxRef.current = idx;
-                  setHoveredFanIndex((prev) => {
-                    if (prev !== idx) tarotAcoustics.playSlide(settings.soundEnabled);
-                    return idx;
-                  });
-                }}
-                onTouchEnd={() => {
-                  if (!fanTouchActiveRef.current) return;
-                  fanTouchActiveRef.current = false;
-                  fanTouchSuppressClickUntilRef.current = performance.now() + 450;
-                  const pickedIdx = fanTouchIdxRef.current ?? hoveredFanIndex;
-                  fanTouchIdxRef.current = null;
-                  setHoveredFanIndex(null);
-                  if (pickedIdx !== null && fanCandidates[pickedIdx]) {
-                    placeRitualCard(fanCandidates[pickedIdx]);
-                  }
-                }}
-                onTouchCancel={() => {
-                  fanTouchActiveRef.current = false;
-                  fanTouchIdxRef.current = null;
-                  setHoveredFanIndex(null);
-                }}
-                className="relative flex h-[126px] touch-pan-y items-end justify-center overflow-x-clip pb-2 pt-5 sm:h-[138px]"
-              >
-                {isMobile && placedCards.length === 0 && (
-                  <span
-                    className="pointer-events-none absolute top-0.5 text-[11px]"
-                    style={{ color: 'var(--muted)' }}
-                  >
-                    {t.table.swipeFanHint}
-                  </span>
-                )}
-                {fanCandidates.map((physCard, i) => {
-                  const mid = (fanCandidates.length - 1) / 2;
-                  const norm = i - mid;
-                  const baseAngle = norm * fanMetrics.stepAngle;
-                  const baseLiftY = Math.abs(norm) * Math.abs(norm) * (isMobile ? 0.28 : 0.18);
-                  const baseShiftX = norm * fanMetrics.stepX;
-
-                  const isFocused = hoveredFanIndex === i;
-                  const dist = hoveredFanIndex !== null ? i - hoveredFanIndex : 0;
-                  const partX =
-                    hoveredFanIndex !== null && !isFocused
-                      ? Math.abs(dist) === 1
-                        ? Math.sign(dist) * 14
-                        : Math.abs(dist) === 2
-                        ? Math.sign(dist) * 7
-                        : 0
-                      : 0;
-                  const extraY = isFocused
-                    ? -24
-                    : hoveredFanIndex !== null && Math.abs(dist) === 1
-                    ? -4
-                    : 0;
-                  const cardAngle = isFocused ? baseAngle * 0.35 : baseAngle;
-                  const cardScale = isFocused ? 1.09 : 1;
-
-                  return (
-                    <button
-                      key={physCard.cardId}
-                      type="button"
-                      onMouseEnter={() => {
-                        setHoveredFanIndex(i);
-                        tarotAcoustics.playSlide(settings.soundEnabled);
-                      }}
-                      onFocus={() => setHoveredFanIndex(i)}
-                      onBlur={() => setHoveredFanIndex((curr) => (curr === i ? null : curr))}
-                      onClick={() => {
-                        if (performance.now() < fanTouchSuppressClickUntilRef.current) return;
-                        setHoveredFanIndex(null);
-                        placeRitualCard(physCard);
-                      }}
-                      aria-label={`${t.table.slotPrefix} ${i + 1}`}
-                      style={{
-                        width: `${Math.round((isMobile ? 56 : 62) * deckScale)}px`,
-                        transform: `translateX(${baseShiftX + partX}px) translateY(${
-                          baseLiftY + extraY
-                        }px) rotate(${cardAngle}deg) scale(${cardScale})`,
-                        zIndex: isFocused ? 50 : i + 1,
-                        transition:
-                          'transform 190ms cubic-bezier(0.22, 1, 0.36, 1), filter 160ms ease',
-                      }}
-                      className="absolute bottom-2 origin-bottom active:-translate-y-4"
-                    >
-                      <TarotCardView
-                        isRevealed={false}
-                        interactiveTilt={false}
-                        deckSkinId={settings.deckSkinId}
-                        customDeck={activeCustomDeck}
-                        imageQuality="thumb"
-                        backStyle={settings.cardBackStyle}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+              <CircularCardWheel
+                cards={fanCandidates}
+                totalDeckSize={physicalDeck.length}
+                isMobile={isMobile}
+                viewportWidth={viewportWidth}
+                containerOffsetW={!isMobile && desktopDrawerOpen ? 348 : 0}
+                deckScale={deckScale}
+                language={lang}
+                drawLabel={t.table.draw}
+                deckSkinId={settings.deckSkinId}
+                customDeck={activeCustomDeck}
+                backStyle={settings.cardBackStyle}
+                soundEnabled={settings.soundEnabled}
+                onDrawCard={(card) => placeRitualCard(card)}
+              />
             </motion.div>
           )}
         </AnimatePresence>

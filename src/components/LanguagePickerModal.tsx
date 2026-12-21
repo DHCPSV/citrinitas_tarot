@@ -14,6 +14,7 @@ interface LanguagePickerModalProps {
   language: AppLanguage;
   hideNavLanguageButton?: boolean;
   onHideNavLanguageButton?: () => void;
+  required?: boolean;
   onSelect: (lang: AppLanguage) => void;
   onClose: () => void;
 }
@@ -26,13 +27,14 @@ export function LanguagePickerModal({
   language,
   hideNavLanguageButton,
   onHideNavLanguageButton,
+  required = false,
   onSelect,
   onClose,
 }: LanguagePickerModalProps) {
   const t = UI_TEXT[language];
 
   const hideButtonNode =
-    !hideNavLanguageButton && onHideNavLanguageButton ? (
+    !required && !hideNavLanguageButton && onHideNavLanguageButton ? (
       <button
         type="button"
         onClick={() => {
@@ -52,13 +54,13 @@ export function LanguagePickerModal({
     ) : null;
 
   useEffect(() => {
-    if (!open || isMobile) return;
+    if (!open || isMobile || required) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, isMobile, onClose]);
+  }, [open, isMobile, required, onClose]);
 
   const gridBody = (
     <div className="p-4 sm:p-5">
@@ -113,7 +115,8 @@ export function LanguagePickerModal({
         open={open}
         title={t.languageModal.title}
         headerAction={hideButtonNode}
-        onClose={onClose}
+        closeLabel={t.languageModal.close}
+        onClose={required ? () => {} : onClose}
       >
         {gridBody}
       </BottomSheet>
@@ -133,7 +136,7 @@ export function LanguagePickerModal({
           role="dialog"
           aria-modal="true"
           aria-label={t.languageModal.title}
-          onClick={onClose}
+          onClick={required ? undefined : onClose}
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -159,14 +162,16 @@ export function LanguagePickerModal({
                 </h2>
                 {hideButtonNode}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={t.languageModal.close}
-                className="btn-icon shrink-0"
-              >
-                <X className="h-4 w-4" strokeWidth={1.6} />
-              </button>
+              {!required && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={t.languageModal.close}
+                  className="btn-icon shrink-0"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.6} />
+                </button>
+              )}
             </div>
             {gridBody}
           </motion.div>
