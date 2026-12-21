@@ -19,6 +19,8 @@
   <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas 手机端界面展示" width="100%" />
 </p>
 
+> **免责声明** — 现实生活中的选择，归根结底仍应由自身的品德与良知去引导；牌面更适合当作一面供思考与自省的镜子，而不是用来替代判断的依据。遇到拿不准的事，不妨放松心态，尽量避免反复抽牌，让它自然地作为参考而非打扰生活。Citrinitas 是一个基于历史牌面与原典文献的查阅工具，不构成医疗、法律、财务或心理建议。
+
 ## 为什么要做这个
 
 应用商店里大多数塔罗软件要么广告密集，要么塞满了各种廉价特效和东拼西凑的解牌文案。我想做一个真正适合严肃阅读和日常实占的工具：忠实还原的历史牌面、随时可查阅的原典出处、数学上无偏的洗牌方式，以及针对手机竖屏重新设计、而不是把电脑版硬挤窄的操作界面。
@@ -108,12 +110,6 @@ npm run android:open   # 用 Android Studio 打开项目以调试或打包 APK
 React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Capacitor（Android）· Dexie（IndexedDB）· Lucide Icons
 
 字体均采用可免费商用的 **SIL OFL 1.1** 开源字体：*Marcellus*（商标字标，已内置离线打包）、*Newsreader*、*DM Sans*、*IBM Plex Mono*、*Noto Sans/Serif SC*、*Noto Sans JP*、*Shippori Mincho*。
-
-## 免责声明
-
-你在现实生活中的行为应该由良好的品德和良知所驱动，而非依赖于牌面或类似的事物。请勿沉迷于反复抽牌，也不要让占卜结果干扰你的正常生活与判断。
-
-Citrinitas 是一个基于历史牌面与原典文献的查阅与反思工具，不构成任何医疗、法律、财务或心理建议。请为你自己的选择与行动负责。
 
 ## 许可协议与商标说明
 

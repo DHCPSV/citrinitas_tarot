@@ -19,6 +19,8 @@
   <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas Android and mobile interface screens" width="100%" />
 </p>
 
+> **Disclaimer** — Tarot readings are best treated as a quiet mirror for reflection rather than something to rely on for everyday decisions. Choices in real life are guided by good character and conscience first; please take readings lightly and avoid drawing repeatedly when a question weighs on you. Citrinitas is a reference tool based on historical decks and primary texts, and does not provide medical, legal, financial, or psychological advice.
+
 ## Why I built it
 
 Most tarot apps on mobile stores are packed with ads, daily-streak gimmicks, and paraphrased pop-divination blurbs. I wanted a quiet tool I would actually use for real readings: historically accurate decks, readable primary sources right beside the cards, unbiased shuffling, and a layout designed separately for phones rather than a squeezed desktop page.
@@ -109,12 +111,6 @@ All card images, primary texts, and the bundled *Marcellus* wordmark font are pa
 React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Capacitor (Android) · Dexie (IndexedDB) · Lucide Icons
 
 Typography uses open-source **SIL OFL 1.1** fonts: *Marcellus* (wordmark, bundled locally), *Newsreader*, *DM Sans*, *IBM Plex Mono*, *Noto Sans/Serif SC*, *Noto Sans JP*, and *Shippori Mincho*.
-
-## Disclaimer
-
-Your actions in real life should be guided by good character and conscience, not by tarot cards or anything similar. Please do not draw repeatedly or let readings dictate decisions in a way that disrupts your everyday life.
-
-Citrinitas is a reference and reflection tool based on historical decks and primary texts. It does not provide medical, legal, financial, or psychological advice, and you remain responsible for your own choices and actions.
 
 ## License & Trademark
 
