@@ -788,6 +788,8 @@ export function resolveTraditionLiterature(params: {
   showOriginal: boolean;
   neutralUp: string;
   neutralRev: string;
+  neutralUpOrig?: string;
+  neutralRevOrig?: string;
   localeBundle?: LocaleLiteratureBundle | null;
 }): UnifiedPrimaryLiterature {
   const {
@@ -799,6 +801,8 @@ export function resolveTraditionLiterature(params: {
     showOriginal,
     neutralUp,
     neutralRev,
+    neutralUpOrig,
+    neutralRevOrig,
     localeBundle = getCachedLocaleLiterature(uiLang),
   } = params;
 
@@ -1116,8 +1120,8 @@ export function resolveTraditionLiterature(params: {
     originalLangNativeLabel: 'English',
     canToggleOriginal: uiLang !== 'en' && hasTranslation,
     isShowingOriginal: showingOrig,
-    meaningUp: showingOrig ? neutralUp : neutralUp,
-    meaningRev: showingOrig ? neutralRev : neutralRev,
+    meaningUp: showingOrig ? (neutralUpOrig ?? neutralUp) : neutralUp,
+    meaningRev: showingOrig ? (neutralRevOrig ?? neutralRev) : neutralRev,
     exposition: showingOrig ? minorExpEn : minorExpZh,
     citation: citationByLang[uiLang],
   };

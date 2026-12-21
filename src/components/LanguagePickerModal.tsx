@@ -113,9 +113,10 @@ export function LanguagePickerModal({
     return (
       <BottomSheet
         open={open}
-        title={t.languageModal.title}
+        title={required ? 'Language · 语言' : t.languageModal.title}
         headerAction={hideButtonNode}
         closeLabel={t.languageModal.close}
+        hideClose={required}
         onClose={required ? () => {} : onClose}
       >
         {gridBody}
@@ -158,7 +159,7 @@ export function LanguagePickerModal({
               <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                 <Globe className="h-4 w-4 shrink-0" strokeWidth={1.6} style={{ color: 'var(--accent)' }} />
                 <h2 className="font-serif-editorial text-lg font-medium">
-                  {t.languageModal.title}
+                  {required ? 'Language · 语言' : t.languageModal.title}
                 </h2>
                 {hideButtonNode}
               </div>

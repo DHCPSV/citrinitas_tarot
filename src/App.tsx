@@ -23,6 +23,7 @@ const StudioView = lazy(() =>
 );
 import { APP_SKIN_MAP } from './data/skins';
 import { TRADITION_MAP } from './data/tarotSystems';
+import { loadLocaleLiterature } from './data/traditionLiterature';
 import {
   DEFAULT_SETTINGS,
   deleteCustomDeck,
@@ -165,8 +166,12 @@ export default function App() {
   }, [settings.skin, settings.language, settings.reducedMotion, settings.uiScale]);
 
   // Dynamically load heavy CJK editorial fonts ONLY for active language without blocking first paint
+  // and warm the localized primary-literature chunk so Card Inspector & AI export have zero English flash.
   useEffect(() => {
     const lang = settings.language;
+    if (lang !== 'zh' && lang !== 'en') {
+      void loadLocaleLiterature(lang);
+    }
     if (lang !== 'zh' && lang !== 'ja') return;
     const id = `arcana-cjk-font-${lang}`;
     if (document.getElementById(id)) return;

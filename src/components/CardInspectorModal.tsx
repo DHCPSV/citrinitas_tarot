@@ -204,6 +204,8 @@ export function CardInspectorModal({
     showOriginal: showOriginalSource,
     neutralUp,
     neutralRev,
+    neutralUpOrig: eng.upright,
+    neutralRevOrig: eng.reversed,
     localeBundle,
   });
 

@@ -10,6 +10,7 @@ interface BottomSheetProps {
   headerAction?: ReactNode;
   maxHeightClass?: string;
   closeLabel?: string;
+  hideClose?: boolean;
 }
 
 const CLOSE_LABEL_BY_LANG: Record<string, string> = {
@@ -37,15 +38,16 @@ export function BottomSheet({
   headerAction,
   maxHeightClass = 'max-h-[84dvh]',
   closeLabel,
+  hideClose = false,
 }: BottomSheetProps) {
   useEffect(() => {
-    if (!open) return;
+    if (!open || hideClose) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+  }, [open, hideClose, onClose]);
 
   return (
     <AnimatePresence>
@@ -61,7 +63,7 @@ export function BottomSheet({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          onClick={onClose}
+          onClick={hideClose ? undefined : onClose}
         >
           <motion.div
             key="sheet-panel"
@@ -94,14 +96,16 @@ export function BottomSheet({
                 <h2 className="font-serif-editorial text-[19px] font-medium">{title}</h2>
                 {headerAction}
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={closeLabel ?? resolveFallbackCloseLabel()}
-                className="btn-icon shrink-0"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              {!hideClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={closeLabel ?? resolveFallbackCloseLabel()}
+                  className="btn-icon shrink-0"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
             <div className="flex-1 overflow-y-auto overscroll-contain">{children}</div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { isNativeApp } from '../utils/platform';
 
 export type ViewportTier = 'compact-mobile' | 'mobile' | 'tablet' | 'desktop';
 
@@ -36,6 +37,7 @@ function computeViewport(): ViewportInfo {
       : 'desktop';
 
   const standalone =
+    isNativeApp() ||
     window.matchMedia('(display-mode: standalone)').matches ||
     Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
 

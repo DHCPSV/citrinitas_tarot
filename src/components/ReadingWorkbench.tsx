@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Check,
@@ -73,7 +74,7 @@ import {
 } from '../utils/physicalDeck';
 import { AmbientDeckBackdrop } from './AmbientDeckBackdrop';
 import { BottomSheet } from './BottomSheet';
-import { CircularCardWheel } from './CircularCardWheel';
+import { CircularCardWheel, type CardDrawOrigin } from './CircularCardWheel';
 import { PhysicalDeckStack } from './PhysicalDeckStack';
 import { QuestionEditorModal } from './QuestionEditorModal';
 import { ReadingPrepSheet } from './ReadingPrepSheet';
@@ -281,6 +282,61 @@ export function ReadingWorkbench({
   const [placedCards, setPlacedCards] = useState<PlacedCard[]>([]);
   const [entropyOverlayOpen, setEntropyOverlayOpen] = useState(false);
 
+  // Full-trajectory card flight jobs (rendered in fixed viewport overlay so drawn cards soar cleanly
+  // out of the circular fan across the tray boundary and land pixel-exact on their target spread slot)
+  const [flyingCards, setFlyingCards] = useState<
+    {
+      id: string;
+      slotId: string;
+      fromX: number;
+      fromY: number;
+      fromW: number;
+      fromRot: number;
+      toX: number;
+      toY: number;
+      toW: number;
+      toRot: number;
+      delayMs: number;
+    }[]
+  >([]);
+  const arrivedByFlightRef = useRef<Set<string>>(new Set());
+  const flightTimersRef = useRef<Map<string, number>>(new Map());
+  const cardWidthPxRef = useRef<number>(120);
+  const inFlightSlotIds = useMemo(
+    () => new Set(flyingCards.map((f) => f.slotId)),
+    [flyingCards]
+  );
+
+  const finishFlight = useCallback(
+    (flightId: string) => {
+      const existingTimer = flightTimersRef.current.get(flightId);
+      if (existingTimer !== undefined) {
+        window.clearTimeout(existingTimer);
+        flightTimersRef.current.delete(flightId);
+      }
+      setFlyingCards((prev) => {
+        if (!prev.some((f) => f.id === flightId)) return prev;
+        tarotAcoustics.playPlace(settings.soundEnabled);
+        return prev.filter((f) => f.id !== flightId);
+      });
+    },
+    [settings.soundEnabled]
+  );
+
+  const clearAllFlights = useCallback(() => {
+    flightTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+    flightTimersRef.current.clear();
+    arrivedByFlightRef.current.clear();
+    setFlyingCards([]);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      flightTimersRef.current.forEach((timerId) => window.clearTimeout(timerId));
+      flightTimersRef.current.clear();
+    };
+  }, []);
+
   const [desktopDrawerOpen, setDesktopDrawerOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobilePrepSheetOpen, setMobilePrepSheetOpen] = useState(false);
@@ -483,6 +539,7 @@ export function ReadingWorkbench({
       if (nextSpreadId) setSpreadId(nextSpreadId);
       if (nextMode) setMode(nextMode);
       setCrossUnfolded(targetSpread === 'celtic-cross' && targetMode === 'physical');
+      clearAllFlights();
       setPlacedCards([]);
       setRitualPhase('idle');
       setMobileViewStyle('spread');
@@ -511,6 +568,7 @@ export function ReadingWorkbench({
       savedSignature,
       celticZone,
       crossUnfolded,
+      clearAllFlights,
     ]
   );
 
@@ -540,13 +598,20 @@ export function ReadingWorkbench({
   const allSlotsFilled =
     !currentSpread.isFreeform && nextEmptySlot === null && placedCards.length > 0;
 
-  // Auto-advance narrow Celtic Cross stage from Cross (I–VI) to Staff (VII–X) once all 6 Cross slots are filled
+  // Auto-advance narrow Celtic Cross stage from Cross (I–VI) to Staff (VII–X) once all 6 Cross slots are filled & landed
   useEffect(() => {
-    if (!isMobile || currentSpread.id !== 'celtic-cross' || celticZone !== 'cross') return;
+    if (
+      !isMobile ||
+      currentSpread.id !== 'celtic-cross' ||
+      celticZone !== 'cross' ||
+      flyingCards.length > 0
+    ) {
+      return;
+    }
     if (nextEmptySlot && nextEmptySlot.order >= 7) {
       setCelticZone('staff');
     }
-  }, [isMobile, currentSpread.id, celticZone, nextEmptySlot]);
+  }, [isMobile, currentSpread.id, celticZone, nextEmptySlot, flyingCards.length]);
 
   // Allow Settings ("Open Tins") to jump straight into the Collector Tin Drawer
   useEffect(() => {
@@ -613,97 +678,235 @@ export function ReadingWorkbench({
     }, delay);
   };
 
-  // Transition cleanly to 'complete' as soon as all spread slots are filled
+  // Transition cleanly to 'complete' only after all spread slots are filled AND final flying card lands
   useEffect(() => {
-    if (ritualPhase === 'fanning' && allSlotsFilled) {
+    if (ritualPhase === 'fanning' && allSlotsFilled && flyingCards.length === 0) {
       setRitualPhase('complete');
     }
-  }, [ritualPhase, allSlotsFilled]);
+  }, [ritualPhase, allSlotsFilled, flyingCards.length]);
 
-  const placeRitualCard = (phys: PhysicalCardState) => {
+  const enqueueCardFlight = useCallback(
+    (
+      slotId: string,
+      origin: CardDrawOrigin,
+      target: { x: number; y: number; width: number; rotation: number },
+      delayMs = 0
+    ) => {
+      const flightId = `flight-${slotId}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      arrivedByFlightRef.current.add(slotId);
+      setFlyingCards((prev) => [
+        ...prev,
+        {
+          id: flightId,
+          slotId,
+          fromX: origin.centerX,
+          fromY: origin.centerY,
+          fromW: origin.width,
+          fromRot: origin.rotation,
+          toX: target.x,
+          toY: target.y,
+          toW: target.width,
+          toRot: target.rotation,
+          delayMs,
+        },
+      ]);
+      const timer = window.setTimeout(() => {
+        finishFlight(flightId);
+      }, delayMs + 740);
+      flightTimersRef.current.set(flightId, timer);
+    },
+    [finishFlight]
+  );
+
+  const resolveSlotScreenTarget = useCallback(
+    (slotId: string, fallbackRot: number, freeformPercent?: { x: number; y: number }) => {
+      const el = document.querySelector<HTMLElement>(
+        `[data-spread-slot-id="${CSS.escape(slotId)}"]`
+      );
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const rotAttr = Number(el.getAttribute('data-slot-rotation') ?? String(fallbackRot));
+          const rot = Number.isFinite(rotAttr) ? rotAttr : fallbackRot;
+          const rawW = Number(el.getAttribute('data-slot-width') ?? '0');
+          const width = rawW > 0 ? rawW * (tableZoomRef.current || 1) : Math.min(rect.width, rect.height);
+          return {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+            width: Math.max(44, width),
+            rotation: rot,
+          };
+        }
+      }
+      if (freeformPercent && stageRef.current) {
+        const stageRect = stageRef.current.getBoundingClientRect();
+        return {
+          x: stageRect.left + (stageRect.width * freeformPercent.x) / 100,
+          y: stageRect.top + (stageRect.height * freeformPercent.y) / 100,
+          width: cardWidthPxRef.current * (tableZoomRef.current || 1),
+          rotation: fallbackRot,
+        };
+      }
+      return null;
+    },
+    []
+  );
+
+  const placeRitualCard = (phys: PhysicalCardState, origin?: CardDrawOrigin) => {
     if (usedCardIds.has(phys.cardId)) return;
     if (!currentSpread.isFreeform && !nextEmptySlot) return;
-    tarotAcoustics.playPlace(settings.soundEnabled);
+
     const microTilt = Number(((Math.random() - 0.5) * 1.6).toFixed(2));
     const cardReversed = settings.allowReversals ? phys.isReversed : false;
+    const canAnimateFlight = Boolean(origin && !settings.reducedMotion);
 
-    setPlacedCards((prev) => {
-      // Strictly deduplicate cardId & slotId inside functional state updater so rapid taps
-      // or touch+click bursts can NEVER stack two cards onto the same slotId!
-      if (prev.some((p) => p.cardId === phys.cardId)) return prev;
+    let launchedFlight = false;
+    if (currentSpread.isFreeform) {
+      const idx = placedCards.length;
+      const col = idx % (isMobile ? 3 : 5);
+      const row = Math.floor(idx / (isMobile ? 3 : 5));
+      const slotId = `free-${Date.now()}-${idx}`;
+      const fx = isMobile ? Math.min(82, 20 + col * 30) : Math.min(82, 20 + col * 15);
+      const fy = Math.min(78, 30 + row * 32);
 
-      if (currentSpread.isFreeform) {
-        const idx = prev.length;
-        const col = idx % (isMobile ? 3 : 5);
-        const row = Math.floor(idx / (isMobile ? 3 : 5));
-        const next: PlacedCard = {
-          slotId: `free-${Date.now()}-${idx}`,
-          cardId: phys.cardId,
-          isReversed: cardReversed,
-          isRevealed: false,
-          x: isMobile ? Math.min(82, 20 + col * 30) : Math.min(82, 20 + col * 15),
-          y: Math.min(78, 30 + row * 32),
-          rotation: 0,
-          microTilt,
-          zIndex: idx + 1,
-          customLabel: `${t.table.slotPrefix} ${idx + 1}`,
-        };
-        return [...prev, next];
+      if (canAnimateFlight && origin) {
+        const target = resolveSlotScreenTarget(slotId, microTilt, { x: fx, y: fy });
+        if (target) {
+          enqueueCardFlight(slotId, origin, target);
+          launchedFlight = true;
+        }
       }
 
-      const filledSlots = new Set(prev.map((p) => p.slotId));
-      const slot = currentSpread.slots.find((s) => !filledSlots.has(s.id));
-      if (!slot) return prev;
-
+      setPlacedCards((prev) => {
+        if (prev.some((p) => p.cardId === phys.cardId)) return prev;
+        return [
+          ...prev,
+          {
+            slotId,
+            cardId: phys.cardId,
+            isReversed: cardReversed,
+            isRevealed: false,
+            x: fx,
+            y: fy,
+            rotation: 0,
+            microTilt,
+            zIndex: prev.length + 1,
+            customLabel: `${t.table.slotPrefix} ${prev.length + 1}`,
+          },
+        ];
+      });
+    } else if (nextEmptySlot) {
+      const slot = nextEmptySlot;
       const tf = resolveResponsiveSlotTransform(currentSpread.id, slot, viewport, crossUnfolded);
-      const next: PlacedCard = {
-        slotId: slot.id,
-        cardId: phys.cardId,
-        isReversed: cardReversed,
-        isRevealed: false,
-        x: tf.x,
-        y: tf.y,
-        rotation: slot.rotation ?? 0,
-        microTilt: slot.rotation ? 0 : microTilt,
-        zIndex: slot.zIndex ?? slot.order,
-      };
-      return [...prev, next];
-    });
-  };
+      const targetRot = tf.rotation + (tf.rotation === 0 ? microTilt : 0);
 
-  const handleDealRemaining = () => {
-    if (currentSpread.isFreeform) {
-      const remaining = physicalDeck.filter((c) => !usedCardIds.has(c.cardId));
-      if (remaining[0]) placeRitualCard(remaining[0]);
-      return;
-    }
+      if (canAnimateFlight && origin) {
+        const target = resolveSlotScreenTarget(slot.id, targetRot);
+        if (target) {
+          enqueueCardFlight(slot.id, origin, target);
+          launchedFlight = true;
+        }
+      }
 
-    if (!nextEmptySlot) return;
-    tarotAcoustics.playPlace(settings.soundEnabled);
-    setPlacedCards((prev) => {
-      const filled = new Set(prev.map((p) => p.slotId));
-      const used = new Set(prev.map((p) => p.cardId));
-      const emptySlots = currentSpread.slots.filter((s) => !filled.has(s.id));
-      if (emptySlots.length === 0) return prev;
-
-      const pool = physicalDeck.filter((c) => !used.has(c.cardId));
-      if (pool.length < emptySlots.length) return prev;
-
-      const additions: PlacedCard[] = emptySlots.map((slot, i) => {
-        const tf = resolveResponsiveSlotTransform(currentSpread.id, slot, viewport, crossUnfolded);
-        return {
+      setPlacedCards((prev) => {
+        // Strictly deduplicate cardId & slotId inside functional state updater so rapid taps
+        // or touch+click bursts can NEVER stack two cards onto the same slotId!
+        if (prev.some((p) => p.cardId === phys.cardId || p.slotId === slot.id)) return prev;
+        const next: PlacedCard = {
           slotId: slot.id,
-          cardId: pool[i].cardId,
-          isReversed: settings.allowReversals ? pool[i].isReversed : false,
+          cardId: phys.cardId,
+          isReversed: cardReversed,
           isRevealed: false,
           x: tf.x,
           y: tf.y,
           rotation: slot.rotation ?? 0,
-          microTilt: slot.rotation ? 0 : Number(((Math.random() - 0.5) * 1.6).toFixed(2)),
+          microTilt: slot.rotation ? 0 : microTilt,
           zIndex: slot.zIndex ?? slot.order,
         };
+        return [...prev, next];
       });
-      return [...prev, ...additions];
+    }
+
+    if (launchedFlight) {
+      tarotAcoustics.playSlide(settings.soundEnabled);
+    } else {
+      tarotAcoustics.playPlace(settings.soundEnabled);
+    }
+  };
+
+  const handleDealRemaining = () => {
+    const wheelEl = document.querySelector<HTMLElement>('[data-wheel-stage="true"]');
+    const wheelRect = wheelEl?.getBoundingClientRect();
+    const defaultOrigin: CardDrawOrigin | undefined = wheelRect
+      ? {
+          centerX: wheelRect.left + wheelRect.width / 2,
+          centerY: wheelRect.top + wheelRect.height * 0.48,
+          width: Math.round((isMobile ? 64 : 74) * deckScale),
+          height: Math.round(((isMobile ? 64 : 74) * deckScale) / deckAspect),
+          rotation: 0,
+        }
+      : undefined;
+
+    if (currentSpread.isFreeform) {
+      const remaining = physicalDeck.filter((c) => !usedCardIds.has(c.cardId));
+      if (remaining[0]) placeRitualCard(remaining[0], defaultOrigin);
+      return;
+    }
+
+    if (!nextEmptySlot) return;
+
+    const filled = new Set(placedCards.map((p) => p.slotId));
+    const used = new Set(placedCards.map((p) => p.cardId));
+    const emptySlots = currentSpread.slots.filter((s) => !filled.has(s.id));
+    if (emptySlots.length === 0) return;
+
+    const pool = physicalDeck.filter((c) => !used.has(c.cardId));
+    if (pool.length < emptySlots.length) return;
+
+    let launchedAnyFlight = false;
+    const additions: PlacedCard[] = emptySlots.map((slot, i) => {
+      const tf = resolveResponsiveSlotTransform(currentSpread.id, slot, viewport, crossUnfolded);
+      const microTilt = slot.rotation ? 0 : Number(((Math.random() - 0.5) * 1.6).toFixed(2));
+      if (defaultOrigin && !settings.reducedMotion) {
+        const target = resolveSlotScreenTarget(slot.id, tf.rotation + microTilt);
+        if (target) {
+          enqueueCardFlight(
+            slot.id,
+            {
+              ...defaultOrigin,
+              centerX: defaultOrigin.centerX + (i - (emptySlots.length - 1) / 2) * 14,
+              rotation: (i - (emptySlots.length - 1) / 2) * 3,
+            },
+            target,
+            i * 75
+          );
+          launchedAnyFlight = true;
+        }
+      }
+      return {
+        slotId: slot.id,
+        cardId: pool[i].cardId,
+        isReversed: settings.allowReversals ? pool[i].isReversed : false,
+        isRevealed: false,
+        x: tf.x,
+        y: tf.y,
+        rotation: slot.rotation ?? 0,
+        microTilt,
+        zIndex: slot.zIndex ?? slot.order,
+      };
+    });
+
+    if (launchedAnyFlight) {
+      tarotAcoustics.playSlide(settings.soundEnabled);
+    } else {
+      tarotAcoustics.playPlace(settings.soundEnabled);
+    }
+
+    setPlacedCards((prev) => {
+      const prevFilled = new Set(prev.map((p) => p.slotId));
+      const prevUsed = new Set(prev.map((p) => p.cardId));
+      const filtered = additions.filter((a) => !prevFilled.has(a.slotId) && !prevUsed.has(a.cardId));
+      return filtered.length > 0 ? [...prev, ...filtered] : prev;
     });
   };
 
@@ -1026,7 +1229,8 @@ export function ReadingWorkbench({
     BUILTIN_EDITION_MAP[settings.deckSkinId as BuiltinDeckSkinId]?.name[lang] ??
     traditionMeta.year;
 
-  const showFanTray = mode === 'ritual' && ritualPhase === 'fanning' && !allSlotsFilled;
+  const showFanTray =
+    mode === 'ritual' && ritualPhase === 'fanning' && (!allSlotsFilled || flyingCards.length > 0);
   const showAmbientWall =
     settings.showAmbientBackdrop &&
     mode === 'ritual' &&
@@ -1299,6 +1503,7 @@ export function ReadingWorkbench({
     }
     return Math.round(base * deckScale);
   }, [currentSpread, placedCards.length, tier, viewport.width, viewport.height, crossUnfolded, deckScale, settings.uiScale]);
+  cardWidthPxRef.current = cardWidthPx;
 
   /** Compact Header Popover List (Zero Truncated Filler Lines — Crisp Schematic + Name + Count) */
   const compactSpreadPopover = (
@@ -1764,7 +1969,8 @@ export function ReadingWorkbench({
   /** Architectural Engraved Card Slot Registration Plate */
   const renderWireframeSlot = (slot: SpreadSlot) => {
     const isOccupied = placedCards.some((p) => p.slotId === slot.id);
-    if (isOccupied) return null;
+    const isLandingTarget = inFlightSlotIds.has(slot.id);
+    if (isOccupied && !isLandingTarget) return null;
     const isNext = nextEmptySlot?.id === slot.id;
     const tf = resolveResponsiveSlotTransform(currentSpread.id, slot, viewport, crossUnfolded);
     const isCrossing = tf.rotation === 90;
@@ -1775,6 +1981,9 @@ export function ReadingWorkbench({
       <button
         key={slot.id}
         type="button"
+        data-spread-slot-id={slot.id}
+        data-slot-width={cardWidthPx}
+        data-slot-rotation={tf.rotation}
         onClick={() => {
           if (mode === 'physical') {
             setPickerTargetSlot({ slotId: slot.id, label: slotTitle(slot) });
@@ -1888,6 +2097,9 @@ export function ReadingWorkbench({
       </span>
     );
 
+    const isFlyingIn = inFlightSlotIds.has(placed.slotId);
+    const arrivedByFlight = arrivedByFlightRef.current.has(placed.slotId);
+
     return (
       <div
         key={placed.slotId}
@@ -1900,6 +2112,8 @@ export function ReadingWorkbench({
           left: `${tf.x}%`,
           top: `${tf.y}%`,
           zIndex,
+          opacity: isFlyingIn ? 0 : 1,
+          pointerEvents: isFlyingIn ? 'none' : undefined,
           transform: `translate(-50%, -50%) rotate(${
             tf.rotation + (tf.rotation === 0 ? placed.microTilt || 0 : 0)
           }deg)`,
@@ -1912,7 +2126,7 @@ export function ReadingWorkbench({
       >
         <motion.div
           initial={
-            settings.reducedMotion
+            settings.reducedMotion || arrivedByFlight
               ? false
               : { opacity: 0, scale: 0.9, y: 26, rotateX: 15, transformPerspective: 1100 }
           }
@@ -2589,9 +2803,16 @@ export function ReadingWorkbench({
                   </div>
                 );
 
-                if (placed && card) {
+                const isSlotInFlight = inFlightSlotIds.has(slot.id);
+                if (placed && card && !isSlotInFlight) {
                   return (
-                    <div data-card-interactive="true" className="flex flex-col items-center">
+                    <div
+                      data-card-interactive="true"
+                      data-spread-slot-id={slot.id}
+                      data-slot-width={widthPx}
+                      data-slot-rotation={0}
+                      className="flex flex-col items-center"
+                    >
                       {topLabel && (
                         <button
                           type="button"
@@ -2621,6 +2842,9 @@ export function ReadingWorkbench({
                 return (
                   <button
                     type="button"
+                    data-spread-slot-id={slot.id}
+                    data-slot-width={widthPx}
+                    data-slot-rotation={0}
                     onClick={() => {
                       if (mode === 'physical') {
                         setPickerTargetSlot({ slotId: slot.id, label: slotTitle(slot) });
@@ -2663,7 +2887,7 @@ export function ReadingWorkbench({
               const cc2Card = cc2Placed ? getTraditionCard(traditionId, cc2Placed.cardId) : null;
               const celticAvailH = Math.max(
                 220,
-                viewport.height - (showFanTray ? 352 : 232)
+                viewport.height - (showFanTray ? 378 : 232)
               );
               const fitCrossW = Math.round(((celticAvailH - 28) / 3 - 30) * 0.6);
               const maxCrossW = tier === 'compact-mobile' ? 72 : 80;
@@ -2767,9 +2991,15 @@ export function ReadingWorkbench({
                               {/* Horizontal Crossing Card II resting over lower-center of I */}
                               {cc2 && (
                                 <div className="absolute bottom-0 z-20 flex flex-col items-center">
-                                  {cc2Placed && cc2Card ? (
+                                  {cc2Placed && cc2Card && !inFlightSlotIds.has(cc2.id) ? (
                                     <>
-                                      <div className="rotate-90" style={{ width: `${crossCardW}px` }}>
+                                      <div
+                                        data-spread-slot-id={cc2.id}
+                                        data-slot-width={crossCardW}
+                                        data-slot-rotation={90}
+                                        className="rotate-90"
+                                        style={{ width: `${crossCardW}px` }}
+                                      >
                                         <TarotCardView
                                           card={cc2Card}
                                           isRevealed={cc2Placed.isRevealed}
@@ -2786,6 +3016,9 @@ export function ReadingWorkbench({
                                     cc1Placed && (
                                       <button
                                         type="button"
+                                        data-spread-slot-id={cc2.id}
+                                        data-slot-width={crossCardW}
+                                        data-slot-rotation={90}
                                         onClick={() => {
                                           if (mode === 'physical') {
                                             setPickerTargetSlot({
@@ -3491,7 +3724,7 @@ export function ReadingWorkbench({
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: 36, opacity: 0 }}
               transition={{ duration: 0.24, ease: EASE_ENTER }}
-              className="relative z-20 shrink-0 px-3 pb-2 pt-2.5 sm:px-5 sm:pb-2.5"
+              className="relative z-20 shrink-0 px-3 pb-1.5 pt-2 sm:px-5 sm:pb-2"
               style={{
                 borderTop: '1px solid var(--line)',
                 backgroundColor: 'var(--chrome-bg)',
@@ -3536,7 +3769,7 @@ export function ReadingWorkbench({
                 customDeck={activeCustomDeck}
                 backStyle={settings.cardBackStyle}
                 soundEnabled={settings.soundEnabled}
-                onDrawCard={(card) => placeRitualCard(card)}
+                onDrawCard={(card, origin) => placeRitualCard(card, origin)}
               />
             </motion.div>
           )}
@@ -3914,6 +4147,78 @@ export function ReadingWorkbench({
         onChangeQuestion={setQuestion}
         onClose={() => setQuestionModalOpen(false)}
       />
+
+      {/* Full-Trajectory Card Flight Layer (portaled to document.body so viewport coordinates are exact & never clipped by any parent) */}
+      {flyingCards.length > 0 &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            data-card-flight-layer="true"
+            className="pointer-events-none fixed inset-0 z-[95] overflow-hidden"
+            aria-hidden="true"
+          >
+            {flyingCards.map((job) => {
+              const cardH = Math.round(job.toW / deckAspect);
+              const fromScale = Math.max(0.45, job.fromW / Math.max(job.toW, 1));
+              const midX = (job.fromX + job.toX) / 2;
+              const arcLift = Math.max(28, Math.min(86, Math.abs(job.fromY - job.toY) * 0.2));
+              const midY = Math.min(job.fromY, job.toY) - arcLift;
+              const midScale = Math.max(fromScale, 1) * 1.08;
+              const midRot = (job.fromRot + job.toRot) * 0.5;
+
+              return (
+                <motion.div
+                  key={job.id}
+                  data-flying-card={job.slotId}
+                  initial={{
+                    x: job.fromX,
+                    y: job.fromY,
+                    scale: fromScale,
+                    rotate: job.fromRot,
+                    opacity: 1,
+                  }}
+                  animate={{
+                    x: [job.fromX, midX, job.toX],
+                    y: [job.fromY, midY, job.toY],
+                    scale: [fromScale, midScale, 1],
+                    rotate: [job.fromRot, midRot, job.toRot],
+                    opacity: 1,
+                  }}
+                  transition={{
+                    duration: 0.52,
+                    delay: job.delayMs / 1000,
+                    times: [0, 0.44, 1],
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  onAnimationComplete={() => finishFlight(job.id)}
+                  style={{
+                    position: 'fixed',
+                    left: 0,
+                    top: 0,
+                    width: `${job.toW}px`,
+                    marginLeft: `${-job.toW / 2}px`,
+                    marginTop: `${-cardH / 2}px`,
+                    transformOrigin: 'center center',
+                    boxShadow: '0 22px 44px rgba(0, 0, 0, 0.5)',
+                    borderRadius: '6px',
+                    willChange: 'transform',
+                  }}
+                >
+                  <TarotCardView
+                    isRevealed={false}
+                    interactiveTilt={false}
+                    deckSkinId={settings.deckSkinId}
+                    customDeck={activeCustomDeck}
+                    imageQuality="thumb"
+                    backStyle={settings.cardBackStyle}
+                    noShadow
+                  />
+                </motion.div>
+              );
+            })}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
