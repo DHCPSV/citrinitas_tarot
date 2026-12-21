@@ -23,7 +23,7 @@
 
 ## Overview
 
-Most tarot apps are cluttered with ads, made-up daily readings, and generic card summaries. Citrinitas keeps things focused on the cards: uncropped historical scans, classic reference texts you can inspect alongside your spread, unbiased shuffling, and separate layouts for desktop screens and portrait phones.
+Most tarot apps are cluttered with ads, made-up daily readings, and overly subjective card summaries. Citrinitas keeps things focused on the cards: uncropped historical scans, interpretations drawn directly from public-domain books and reference works, unbiased shuffling, and separate layouts for desktop screens and portrait phones.
 
 It runs in desktop and mobile browsers (ready to host on any web server) and also builds as a standalone **Android app** via Capacitor. All card images, reference texts, and the wordmark font are bundled inside the APK so it works completely offline. An early test build is available on the [Releases](https://github.com/DHCPSV/citrinitas_tarot/releases) page.
 
@@ -59,7 +59,7 @@ It runs in desktop and mobile browsers (ready to host on any web server) and als
 ## Features
 
 - **Three traditions, five public-domain editions** — Each deck keeps its original aspect ratio without cropping.
-- **Classic reference texts** — Includes A. E. Waite's *The Pictorial Key to the Tarot* (1910), Golden Dawn *Book T* (1888), Papus's *Le Tarot des Bohémiens* (1889), and British Museum 1907 notes for Sola-Busca. When reading in a translated UI language, you can toggle back to the source language in one tap.
+- **Texts from published books & public-domain sources** — Drawn directly from A. E. Waite's *The Pictorial Key to the Tarot* (1910), Golden Dawn *Book T* (1888), Papus's *Le Tarot des Bohémiens* (1889), and the British Museum 1907 catalogue notes for Sola-Busca. When reading in a translated UI language, you can toggle back to the source language in one tap.
 - **Unbiased shuffling** — Auto Shuffle combines Web Crypto randomness with interaction timing; Manual Shuffle derives a seed from your strokes across the table. Both use Fisher–Yates to produce unbiased card order and upright/reversed orientations.
 - **Dedicated desktop and mobile layouts** — Portrait phones use a bottom action bar, collapsible navigation during active readings, and a swipeable fan drawer rather than shrinking the desktop UI.
 - **Spreads and physical deck logging** — Includes Single, Three-Card, Holy Triangle, Choice, Relation (6-card), Celtic Cross, Freeform, and a drag-and-drop custom spread editor. You can also record pulls from a physical deck.
