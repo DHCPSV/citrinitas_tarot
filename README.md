@@ -23,7 +23,7 @@
 
 ## Overview
 
-Most tarot apps are cluttered with ads, daily streaks, and generic card summaries. Citrinitas keeps things focused on the cards: uncropped historical scans, classic reference texts you can inspect alongside your spread, unbiased shuffling, and separate layouts for desktop screens and portrait phones.
+Most tarot apps are cluttered with ads, made-up daily readings, and generic card summaries. Citrinitas keeps things focused on the cards: uncropped historical scans, classic reference texts you can inspect alongside your spread, unbiased shuffling, and separate layouts for desktop screens and portrait phones.
 
 It runs in desktop and mobile browsers (ready to host on any web server) and also builds as a standalone **Android app** via Capacitor. All card images, reference texts, and the wordmark font are bundled inside the APK so it works completely offline. An early test build is available on the [Releases](https://github.com/DHCPSV/citrinitas_tarot/releases) page.
 
