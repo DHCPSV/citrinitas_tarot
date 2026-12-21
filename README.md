@@ -1,13 +1,14 @@
 <div align="center">
   <img src="public/icon-192.png" alt="Citrinitas icon" width="76" height="76" />
   <h1>Citrinitas</h1>
-  <p>An offline-first tarot workbench built around public-domain historical decks and primary texts.</p>
+  <p>A tarot workbench built around public-domain historical decks and primary texts — for web browsers and Android.</p>
   <p>
     <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
   </p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2d4a3d?style=flat-square" alt="AGPL-3.0 License" /></a>
     <img src="https://img.shields.io/badge/decks-Public%20Domain-8c7848?style=flat-square" alt="Public Domain Decks" />
+    <img src="https://img.shields.io/badge/platforms-Web%20%7C%20Android-2d4a3d?style=flat-square" alt="Web and Android" />
     <img src="https://img.shields.io/badge/languages-6-2d4a3d?style=flat-square" alt="6 Languages" />
   </p>
 </div>
@@ -15,14 +16,14 @@
 <br />
 
 <p align="center">
-  <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas mobile PWA screens" width="100%" />
+  <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas Android and mobile interface screens" width="100%" />
 </p>
 
 ## Why I built it
 
-Most tarot apps on mobile stores are packed with ads, daily-streak gimmicks, and paraphrased pop-divination blurbs. I wanted a quiet tool I would actually use for real readings: historically accurate decks, readable primary sources right beside the cards, unbiased shuffling, and a layout that feels native on a phone rather than a squeezed desktop page.
+Most tarot apps on mobile stores are packed with ads, daily-streak gimmicks, and paraphrased pop-divination blurbs. I wanted a quiet tool I would actually use for real readings: historically accurate decks, readable primary sources right beside the cards, unbiased shuffling, and a layout designed separately for phones rather than a squeezed desktop page.
 
-Citrinitas runs as a static web app and installs cleanly as an offline PWA on iOS, Android, and desktop browsers. All readings, notes, custom spreads, and custom decks stay locally in IndexedDB.
+Citrinitas runs as a web app in desktop and mobile browsers, and also packages into a standalone **Android app** (via Capacitor) with all card plates, literature, and fonts bundled inside the APK so it works completely offline without requiring a server.
 
 ## Screenshots
 
@@ -60,10 +61,10 @@ Citrinitas runs as a static web app and installs cleanly as an offline PWA on iO
 - **Entropy-seeded shuffling** — Auto Shuffle (CSPRNG + interaction timing) and Manual Shuffle (deriving the seed from your own strokes and rhythm on the cloth), producing unbiased permutations and upright/reversed orientations via Fisher–Yates.
 - **Desktop and mobile layouts** — Separate interaction structures for wide displays and portrait phones (bottom thumb-zone dock, full-width reading cloth, auto-retracting navigation during active spreads, swipeable card fan).
 - **Spreads and physical deck logging** — Single, Three-Card, Holy Triangle, Choice, Relation (6-card), Celtic Cross, Freeform, plus a drag-and-drop custom spread editor. You can also log physical card draws without shuffling digitally.
-- **Elemental dignities & export** — Adjacent elemental dignity checks, local journal with post-reading outcome tracking, PNG spread export, and structured Markdown / AI prompt copy.
+- **Elemental dignities & export** — Adjacent elemental dignity checks, reading journal with post-reading outcome tracking, JSON backup/restore, PNG spread export, and structured Markdown / AI prompt copy.
 - **Six interface languages** — `简体中文`, `English`, `日本語`, `Français`, `Español`, `Deutsch`.
-- **Customization** — Four table materials/palettes, card back styles, optional ambient deck backdrop, UI scale presets (`Small / Medium / Large`), reduced-motion toggle, and custom local deck image uploads.
-- **Offline-first & lightweight** — IndexedDB persistence (Dexie) with JSON backup/restore, lazy-loaded route/literature chunks, and `320px` thumbnail plates tuned for mid/low-end phones and Safari.
+- **Customization** — Four table materials/palettes, card back styles, optional ambient deck backdrop, UI scale presets (`Small / Medium / Large`), reduced-motion toggle, and custom deck image uploads.
+- **Lightweight rendering** — Lazy-loaded route/literature chunks and `320px` thumbnail plates tuned for mid/low-end Android devices and Safari.
 
 ## Decks & Public-Domain Sources
 
@@ -79,6 +80,8 @@ Every image bundled in `public/cards/` is verified Public Domain and free for co
 
 ## Development
 
+### Web
+
 Requires Node.js 18+.
 
 ```bash
@@ -88,19 +91,30 @@ npm run build     # type-check and build static bundle into dist/
 npm run preview   # preview production build locally
 ```
 
-The build outputs pure static files in `dist/` and can be hosted directly on Cloudflare Pages, Vercel, Netlify, or GitHub Pages.
+The build outputs static files in `dist/`, ready to deploy on any web server or static host.
+
+### Android (Capacitor)
+
+Requires Android Studio (with Android SDK) and JDK 21.
+
+```bash
+npm run android:sync   # build dist/ and sync bundled offline assets into android/
+npm run android:open   # open the project in Android Studio to run or build an APK
+```
+
+All card images, primary texts, and the bundled *Marcellus* wordmark font are packed inside the Android app, so it runs without needing an external server.
 
 ## Tech Stack
 
-React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Dexie (IndexedDB) · Lucide Icons
+React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Capacitor (Android) · Dexie (IndexedDB) · Lucide Icons
 
-Typography uses open-source **SIL OFL 1.1** fonts: *Marcellus* (wordmark), *Newsreader*, *DM Sans*, *IBM Plex Mono*, *Noto Sans/Serif SC*, *Noto Sans JP*, and *Shippori Mincho*.
+Typography uses open-source **SIL OFL 1.1** fonts: *Marcellus* (wordmark, bundled locally), *Newsreader*, *DM Sans*, *IBM Plex Mono*, *Noto Sans/Serif SC*, *Noto Sans JP*, and *Shippori Mincho*.
 
 ## License & Trademark
 
 - **Source code**: Released under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE). If you modify and deploy or distribute this software (including as a hosted web service), your changes must also be made available under AGPL-3.0.
 - **Bundled card images**: Public Domain (see table above).
 - **Name & brand**: The AGPL-3.0 license covers the source code only and does **not** grant trademark rights to the name **Citrinitas** or its logo lockup. Please use a different name if you publish a fork or derivative service.
-- **Note on a future Pro edition**: Because the core codebase is authored solely by the maintainer, a separate commercial edition with additional features (e.g. cloud sync or extended tools) may be offered in the future under a separate license.
+- **Note on a future Pro edition**: Because the core codebase is authored solely by the maintainer, a separate commercial edition with additional features may be offered in the future under a separate license.
 
 If you plan to open a pull request, please open an issue first to discuss scope and contribution terms.

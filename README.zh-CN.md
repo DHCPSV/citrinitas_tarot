@@ -1,13 +1,14 @@
 <div align="center">
   <img src="public/icon-192.png" alt="Citrinitas 图标" width="76" height="76" />
   <h1>Citrinitas</h1>
-  <p>基于公有领域历史牌面与权威原典的离线优先塔罗工作台。</p>
+  <p>基于公有领域历史牌面与权威原典的塔罗工作台 —— 支持网页端与独立 Android App。</p>
   <p>
     <a href="README.md">English</a> · <strong>简体中文</strong>
   </p>
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-2d4a3d?style=flat-square" alt="AGPL-3.0 License" /></a>
     <img src="https://img.shields.io/badge/decks-Public%20Domain-8c7848?style=flat-square" alt="公有领域牌面" />
+    <img src="https://img.shields.io/badge/platforms-Web%20%7C%20Android-2d4a3d?style=flat-square" alt="支持 Web 与 Android" />
     <img src="https://img.shields.io/badge/languages-6-2d4a3d?style=flat-square" alt="6 种语言" />
   </p>
 </div>
@@ -15,14 +16,14 @@
 <br />
 
 <p align="center">
-  <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas 手机端 PWA 界面展示" width="100%" />
+  <img src="docs/screenshots/mobile-showcase.png" alt="Citrinitas 手机端界面展示" width="100%" />
 </p>
 
 ## 为什么要做这个
 
 应用商店里大多数塔罗软件要么广告密集，要么塞满了各种廉价特效和东拼西凑的解牌文案。我想做一个真正适合严肃阅读和日常实占的工具：忠实还原的历史牌面、随时可查阅的原典出处、数学上无偏的洗牌方式，以及针对手机竖屏重新设计、而不是把电脑版硬挤窄的操作界面。
 
-Citrinitas 是纯静态 Web 应用，支持在 iOS、Android 和桌面浏览器里安装为离线 PWA，所有占卜记录、笔记、自定义牌阵和牌组均存储在本地 IndexedDB 中。
+Citrinitas 支持在电脑/手机浏览器中使用（可部署到任意服务器），同时通过 **Capacitor** 打包为独立的 **Android App**——所有牌面图片、原典文本与商标字体直接内置在 APK 中，安装后无需服务器也能完全离线运行。
 
 ## 界面预览
 
@@ -60,7 +61,7 @@ Citrinitas 是纯静态 Web 应用，支持在 iOS、Android 和桌面浏览器�
 - **真实熵源无偏洗牌**：支持「自动洗牌」（硬件 CSPRNG + 交互微熵）与「手动洗牌」（采集用户在牌桌上的手势轨迹与节奏生成种子），经无偏算法生成牌序与正逆位。
 - **桌面端与手机端分态交互**：针对竖屏全面屏手机独立设计了底部拇指操作栏、展开时自动收起导航栏、扇形滑选抽牌及可拖拽补牌，兼顾窄屏单手操作。
 - **牌阵与实体牌录入**：内置单牌、三牌、圣三角、二择一、关系六牌、凯尔特十字、自由排布，支持可视化自定义牌阵与「记录实体牌」模式。
-- **元素尊贵、归档与导出**：自动标注相邻元素尊贵关系；支持本地记录与事后验证状态、导出高清 PNG 牌阵图，以及复制适合粘贴至任意 AI 工具的结构化文本。
+- **元素尊贵、归档与导出**：自动标注相邻元素尊贵关系；支持记录归档与事后验证状态、JSON 备份导入导出、高清 PNG 牌阵图导出，以及复制适合粘贴至任意 AI 工具的结构化文本。
 - **六种界面语言**：`简体中文`、`English`、`日本語`、`Français`、`Español`、`Deutsch`。
 - **外观与性能**：提供 4 套牌桌材质配色、牌背样式、待机背景流牌开关、UI 比例预设（小/中/大）、减少动效选项及自定义牌面上传；按需分包加载并内置 `320px` 缩略图，兼容低配安卓机与 Safari。
 
@@ -78,6 +79,8 @@ Citrinitas 是纯静态 Web 应用，支持在 iOS、Android 和桌面浏览器�
 
 ## 本地开发与构建
 
+### Web 端
+
 需要 Node.js 18+。
 
 ```bash
@@ -87,13 +90,24 @@ npm run build     # 类型检查并构建静态产物到 dist/
 npm run preview   # 本地预览生产构建
 ```
 
-构建产物为 `dist/` 下的纯静态文件，可直接部署至 Cloudflare Pages、Vercel、Netlify 或 GitHub Pages。
+构建产物为 `dist/` 下的纯静态文件，可直接部署到任意服务器或静态托管平台。
+
+### Android 客户端（Capacitor）
+
+需要 Android Studio（含 Android SDK）与 JDK 21。
+
+```bash
+npm run android:sync   # 构建 dist/ 并同步所有离线资源进 android/
+npm run android:open   # 用 Android Studio 打开项目以调试或打包 APK
+```
+
+所有牌面图片、原典数据与 *Marcellus* 商标字体均直接打包在 APK 内，可完全离线运行。
 
 ## 技术栈
 
-React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Dexie（IndexedDB）· Lucide Icons
+React 19 · TypeScript · Vite 6 · Tailwind CSS 4 · Framer Motion · Capacitor（Android）· Dexie（IndexedDB）· Lucide Icons
 
-字体均采用可免费商用的 **SIL OFL 1.1** 开源字体：*Marcellus*（商标字标）、*Newsreader*、*DM Sans*、*IBM Plex Mono*、*Noto Sans/Serif SC*、*Noto Sans JP*、*Shippori Mincho*。
+字体均采用可免费商用的 **SIL OFL 1.1** 开源字体：*Marcellus*（商标字标，已内置离线打包）、*Newsreader*、*DM Sans*、*IBM Plex Mono*、*Noto Sans/Serif SC*、*Noto Sans JP*、*Shippori Mincho*。
 
 ## 许可协议与商标说明
 

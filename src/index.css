@@ -375,7 +375,15 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Primary Trademark Wordmark — Marcellus (SIL OFL 1.1, Commercial Free) */
+/* Primary Trademark Wordmark — Marcellus (SIL OFL 1.1, Commercial Free, bundled locally for offline APK) */
+@font-face {
+  font-family: 'Marcellus';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/fonts/Marcellus.ttf') format('truetype');
+}
+
 .font-brand-wordmark {
   font-family: 'Marcellus', Georgia, serif;
   font-weight: 400;

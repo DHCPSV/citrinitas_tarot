@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Citrinitas</string>
+    <string name="title_activity_main">Citrinitas</string>
+    <string name="package_name">com.citrinitas.tarot</string>
+    <string name="custom_url_scheme">com.citrinitas.tarot</string>
+</resources>
